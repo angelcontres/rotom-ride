@@ -21,4 +21,8 @@ public interface RouteRepository extends JpaRepository<RouteEntity, UUID> {
     @Modifying(clearAutomatically = true, flushAutomatically = true)
     @Query("UPDATE RouteEntity r SET r.availableSeats = r.availableSeats - 1 WHERE r.id = :routeId AND r.availableSeats > 0")
     int decrementAvailableSeatsIfAvailable(@Param("routeId") UUID routeId);
+
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
+    @Query("UPDATE RouteEntity r SET r.availableSeats = r.availableSeats + 1 WHERE r.id = :routeId AND r.availableSeats < r.totalSeats")
+    int incrementAvailableSeats(@Param("routeId") UUID routeId);
 }

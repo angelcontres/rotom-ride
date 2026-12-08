@@ -14,6 +14,10 @@ spring:
     enabled: true
     schemas: rides_schema
     default-schema: rides_schema
+  rabbitmq:
+    listener:
+      simple:
+        auto-startup: false
 
 eureka:
   client:

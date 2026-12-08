@@ -6,6 +6,7 @@ import com.carbook.rides.client.QuoteNotFoundException;
 import com.carbook.rides.service.DropoffOutOfRangeException;
 import com.carbook.rides.service.NoSeatsAvailableException;
 import com.carbook.rides.service.ResourceNotFoundException;
+import io.github.resilience4j.circuitbreaker.CallNotPermittedException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -54,6 +55,15 @@ public class GlobalExceptionHandler {
         Map<String, Object> body = Map.of(
                 "message", ex.getMessage(),
                 "service", ex.getServiceName()
+        );
+        return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body(body);
+    }
+
+    @ExceptionHandler(CallNotPermittedException.class)
+    public ResponseEntity<Map<String, Object>> handleCircuitBreakerOpen(CallNotPermittedException ex) {
+        Map<String, Object> body = Map.of(
+                "message", "Downstream circuit breaker is open",
+                "circuitBreaker", ex.getCausingCircuitBreakerName()
         );
         return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body(body);
     }

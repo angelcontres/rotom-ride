@@ -14,6 +14,7 @@ import com.carbook.rides.dto.CreateRideRequestPayload;
 import com.carbook.rides.dto.RideRequestResponse;
 import com.carbook.rides.repository.RideRequestRepository;
 import com.carbook.rides.repository.RouteRepository;
+import io.github.resilience4j.circuitbreaker.CallNotPermittedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -157,6 +158,11 @@ public class RideSagaOrchestrator {
                     payload.dropoffLng(),
                     route.getMaxDetourMeters()
             );
+        } catch (CallNotPermittedException ex) {
+            DownstreamServiceUnavailableException unavailable = new DownstreamServiceUnavailableException(
+                    "route-matcher-service", "Circuit breaker open for route-matcher-service", ex);
+            markFailed(request.getId(), null, null, unavailable.getMessage());
+            throw unavailable;
         } catch (DownstreamServiceUnavailableException | DownstreamBadRequestException ex) {
             markFailed(request.getId(), null, null, ex.getMessage());
             throw ex;
@@ -176,6 +182,11 @@ public class RideSagaOrchestrator {
                     distanceMeters,
                     route.getContributionCents()
             );
+        } catch (CallNotPermittedException ex) {
+            DownstreamServiceUnavailableException unavailable = new DownstreamServiceUnavailableException(
+                    "contributions-service", "Circuit breaker open for contributions-service", ex);
+            markFailed(request.getId(), distanceMeters, null, unavailable.getMessage());
+            throw unavailable;
         } catch (DownstreamServiceUnavailableException | QuoteNotFoundException | DownstreamBadRequestException ex) {
             markFailed(request.getId(), distanceMeters, null, ex.getMessage());
             throw ex;

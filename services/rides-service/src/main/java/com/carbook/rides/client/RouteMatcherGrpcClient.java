@@ -3,6 +3,7 @@ package com.carbook.rides.client;
 import com.carbook.rides.grpc.routematcher.v1.ProximityRequest;
 import com.carbook.rides.grpc.routematcher.v1.ProximityResponse;
 import com.carbook.rides.grpc.routematcher.v1.RouteMatcherServiceGrpc;
+import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
 import io.grpc.ManagedChannel;
 import io.grpc.ManagedChannelBuilder;
 import io.grpc.Status;
@@ -42,6 +43,8 @@ public class RouteMatcherGrpcClient implements ProximityEvaluator {
         this.deadlineMs = deadlineMs;
     }
 
+    @Override
+    @CircuitBreaker(name = "routeMatcherGrpc")
     public ProximityEvaluation evaluateDropoffProximity(
             String correlationId,
             String routeId,

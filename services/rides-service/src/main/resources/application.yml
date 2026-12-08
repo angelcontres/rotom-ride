@@ -26,6 +26,10 @@ spring:
     password: ${RABBITMQ_PASSWORD:CHANGE_ME_MQ}
     publisher-confirm-type: correlated
     publisher-returns: true
+    listener:
+      simple:
+        acknowledge-mode: manual
+        default-requeue-rejected: false
 
 eureka:
   client:
@@ -57,3 +61,26 @@ carbook:
     poll-interval-ms: 1000
     confirm-timeout-ms: 5000
     batch-size: 50
+
+resilience4j:
+  circuitbreaker:
+    instances:
+      routeMatcherGrpc:
+        slidingWindowType: COUNT_BASED
+        slidingWindowSize: 10
+        minimumNumberOfCalls: 5
+        failureRateThreshold: 50
+        waitDurationInOpenState: 15s
+        permittedNumberOfCallsInHalfOpenState: 3
+        ignoreExceptions:
+          - com.carbook.rides.client.DownstreamBadRequestException
+      contributionsQuoteRest:
+        slidingWindowType: COUNT_BASED
+        slidingWindowSize: 10
+        minimumNumberOfCalls: 5
+        failureRateThreshold: 50
+        waitDurationInOpenState: 15s
+        permittedNumberOfCallsInHalfOpenState: 3
+        ignoreExceptions:
+          - com.carbook.rides.client.DownstreamBadRequestException
+          - com.carbook.rides.client.QuoteNotFoundException
