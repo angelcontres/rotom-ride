@@ -11,6 +11,7 @@ def settings() -> Settings:
         database_url="sqlite://",
         create_tables=True,
         seed_on_startup=True,
+        consumer_enabled=False,
     )
 
 

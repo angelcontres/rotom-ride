@@ -5,6 +5,7 @@ Errores estandarizados (skill data-validation):
 - 404 billetera inexistente -> mismo formato, campo studentId/passengerId
 """
 
+import threading
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
@@ -14,6 +15,7 @@ from fastapi.responses import JSONResponse
 
 from app.api.router import api_router
 from app.core.config import Settings, get_settings
+from app.messaging.consumer import SeatReservedConsumer
 from app.models.database import get_engine, get_session_factory, init_db
 from app.services.contributions import WalletNotFoundError, seed_default_wallets
 
@@ -37,7 +39,28 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     if settings.seed_on_startup:
         with app.state.session_factory() as session:
             seed_default_wallets(session)
-    yield
+
+    consumer: SeatReservedConsumer | None = None
+    consumer_thread: threading.Thread | None = None
+    stop_event = threading.Event()
+    if settings.consumer_enabled:
+        consumer = SeatReservedConsumer(app.state.session_factory, settings)
+        consumer_thread = threading.Thread(
+            target=consumer.run,
+            args=(stop_event,),
+            daemon=True,
+            name="contributions-seat-reserved-consumer",
+        )
+        consumer_thread.start()
+
+    try:
+        yield
+    finally:
+        stop_event.set()
+        if consumer is not None:
+            consumer.close()
+        if consumer_thread is not None:
+            consumer_thread.join(timeout=5)
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:

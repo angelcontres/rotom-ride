@@ -1,7 +1,7 @@
 import uuid
 from datetime import datetime
 
-from sqlalchemy import CheckConstraint, DateTime, ForeignKey, Integer, String, Uuid, func
+from sqlalchemy import CheckConstraint, DateTime, Integer, String, Uuid, func
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.models.database import Base
@@ -19,12 +19,9 @@ class Contribution(Base):
     id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
     request_id: Mapped[uuid.UUID] = mapped_column(Uuid, nullable=False, index=True)
     correlation_id: Mapped[uuid.UUID] = mapped_column(Uuid, nullable=False, index=True)
-    passenger_id: Mapped[str] = mapped_column(
-        String(64),
-        ForeignKey("student_wallets.student_id"),
-        nullable=False,
-        index=True,
-    )
+    # Referencia lógica al pasajero (sin FK): permite registrar el
+    # rechazo aunque la billetera no exista.
+    passenger_id: Mapped[str] = mapped_column(String(64), nullable=False, index=True)
     amount_cents: Mapped[int] = mapped_column(Integer, nullable=False)
     status: Mapped[str] = mapped_column(String(32), nullable=False)
     reason: Mapped[str | None] = mapped_column(String(255), nullable=True)
