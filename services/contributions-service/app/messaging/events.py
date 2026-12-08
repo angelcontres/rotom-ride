@@ -47,6 +47,8 @@ class SeatReservedEnvelope(BaseModel):
 
 
 class ContributionResultPayload(BaseModel):
+    model_config = ConfigDict(populate_by_name=True)
+
     request_id: uuid.UUID = Field(alias="requestId")
     route_id: uuid.UUID = Field(alias="routeId")
     passenger_id: str = Field(alias="passengerId")
@@ -86,5 +88,7 @@ def build_result_envelope(
         .replace("+00:00", "Z"),
         "correlationId": str(source.correlation_id),
         "traceparent": source.traceparent,
-        "payload": payload.model_dump(by_alias=True, exclude_none=True),
+        "payload": payload.model_dump(
+            by_alias=True, exclude_none=True, mode="json"
+        ),
     }

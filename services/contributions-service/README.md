@@ -33,6 +33,25 @@ Semilla por defecto: `student-ana` con 500 centavos y `student-luis`
 con 50. Al arrancar, el servicio crea sus tablas si no existen y aplica
 la semilla de forma idempotente.
 
+## Consumidor RabbitMQ (CBK-12/13)
+
+Al arrancar, el servicio levanta un consumidor manual-ACK sobre
+`contributions.seat-reserved.q`:
+
+- `SeatReserved` con saldo suficiente → debita y publica
+  `ContributionApproved` (`contribution.approved`).
+- Saldo insuficiente o billetera inexistente → publica
+  `ContributionRejected` (`contribution.rejected`) con el motivo.
+- Idempotencia por `eventId` (`processed_events` en la misma
+  transacción): una entrega duplicada devuelve el mismo resultado
+  sin volver a debitar.
+- Fallo transitorio (`simulateTransientError` o error inesperado):
+  republica con `x-retry-count` hasta 3 reintentos.
+- Fallo permanente (mensaje inválido o `simulatePermanentError`):
+  NACK sin requeue → `contributions.seat-reserved.dlq`.
+
+Desactivar el consumidor (p. ej. en tests): `CONSUMER_ENABLED=false`.
+
 ## Docker
 
 Desde la raíz del repo (servicio con perfil `app`):

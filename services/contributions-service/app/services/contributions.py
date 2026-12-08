@@ -14,6 +14,7 @@ from sqlalchemy.orm import Session
 from app.models.contribution import Contribution
 from app.models.wallet import StudentWallet
 from app.repositories.contributions import ContributionRepository
+from app.repositories.processed_events import ProcessedEventRepository
 from app.repositories.wallets import WalletRepository
 from app.schemas.contributions import QuoteRequest, QuoteResponse
 from app.schemas.wallets import WalletResponse
@@ -48,10 +49,12 @@ class ContributionService:
         wallet_repository: WalletRepository,
         contribution_repository: ContributionRepository | None = None,
         session: Session | None = None,
+        processed_event_repository: ProcessedEventRepository | None = None,
     ) -> None:
         self._wallets = wallet_repository
         self._contributions = contribution_repository
         self._session = session
+        self._processed = processed_event_repository
 
     def quote(self, request: QuoteRequest) -> QuoteResponse:
         wallet = self._require_wallet(request.passenger_id)
@@ -71,7 +74,9 @@ class ContributionService:
         """Debita la billetera si hay saldo o la rechaza (CBK-12).
 
         Corre en la transacción del caller si ya hay una abierta; si no,
-        abre una propia. La idempotencia por eventId llega en CBK-13.
+        abre una propia. Desde CBK-13 es idempotente por eventId: una
+        entrega repetida devuelve el resultado ya persistido sin
+        volver a aplicar efectos.
         """
         if self._session is not None and not self._session.in_transaction():
             with self._session.begin():
@@ -84,6 +89,22 @@ class ContributionService:
         if self._contributions is None:
             raise RuntimeError("ContributionRepository requerido para procesar eventos")
         payload = event.payload
+
+        # Idempotencia (CBK-13): mismo eventId -> mismo resultado, sin
+        # segundo débito ni segundo registro.
+        if self._processed is not None and self._processed.exists(event.event_id):
+            existing = self._contributions.get_by_request_id(payload.request_id)
+            if existing is None:
+                raise RuntimeError(
+                    f"processed_events sin contribution para eventId={event.event_id}"
+                )
+            return ContributionOutcome(
+                status=existing.status,
+                contribution_id=existing.id,
+                reason=existing.reason,
+                duplicate=True,
+            )
+
         wallet = self._wallets.get_for_update(payload.passenger_id)
 
         if wallet is None:
@@ -105,6 +126,9 @@ class ContributionService:
                 reason=reason,
             )
         )
+        if self._processed is not None:
+            self._processed.add(event.event_id, event.event_type)
+
         return ContributionOutcome(
             status=status,
             contribution_id=contribution.id,

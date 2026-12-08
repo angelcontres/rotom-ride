@@ -1,6 +1,6 @@
 # Estado Actual del Proyecto (Handoff Vivo)
 
-- **Fase actual:** Implementación. EP-01 y `CBK-06`–`CBK-09` mergeados en `main`. `CBK-10` implementado en rama `feat/cbk-10-consumer-compensation-resilience` (cierra EP-02 Java). Siguen EP-03 (Python), EP-04 (Go).
+- **Fase actual:** Implementación. `EP-01`, `EP-02` (`CBK-06`–`CBK-10`, Java) y `EP-03` (`CBK-11`–`CBK-13`, Python) mergeados en `main`. Siguen `EP-04` (Go gRPC, `CBK-14`–`CBK-16`), `EP-05` (ampliaciones voluntarias) y `EP-06` (`P01`–`P10` y entrega).
 - **Última actualización:** 2026-12-08
 - **Fuente de verdad de alcance:** `INDICACIONES.md` (reto técnico integrador, pruebas `P01`–`P10`, rúbrica).
 
@@ -18,7 +18,9 @@
 - [x] **`CBK-08` (`rides-service`):** `RideSagaOrchestrator`, bloqueo atómico de cupo (`available_seats - 1`) y endpoints `POST /api/v1/ride-requests` (`202`/`409`/`422`/`503`) y `GET /api/v1/ride-requests/{requestId}` en rama `feat/cbk-08-saga-orchestrator`.
 - [x] **`CBK-09` (`rides-service`):** migración Flyway `V2__add_outbox_events.sql`, `OutboxService` (ACID junto a `available_seats - 1` y `SEAT_RESERVED`), `RabbitEventPublisher` (`delivery_mode = 2` + Publisher Confirms) y `OutboxDispatcher` (`@Scheduled` con backoff) en rama `feat/cbk-09-transactional-outbox`.
 - [x] **`CBK-10` (`rides-service`):** migración `V3__add_processed_events.sql`, consumidor manual-ACK `ContributionResultsListener` (`rides.contribution-results.q`), `ContributionResultHandler` (`CONFIRMED` + `RideConfirmed` / compensación `available_seats + 1` + `CANCELLED_COMPENSATED` + `RideCancelled` + deduplicación `P04`), y `Resilience4j` (`routeMatcherGrpc`, `contributionsQuoteRest`) en rama `feat/cbk-10-consumer-compensation-resilience`.
-- [ ] Núcleo obligatorio — **en curso** (EP-02 Java completo pendiente de merge; restan EP-03 Python y EP-04 Go). Stack canónico (detalle en `docs/SAD/01` §1.5 y `docs/SAD/04` §4.1):
+- [x] **EP-02 hecho (`rides-service`, Java):** `CBK-06`–`CBK-10` mergeados en `main` (rutas/cupos, cliente gRPC `2000ms`, cliente REST Python, Orquestador Saga, Transactional Outbox + Publisher Confirms, consumidor `rides.contribution-results.q`, compensación real `available_seats + 1` y Resilience4j).
+- [x] **EP-03 hecho (`contributions-service`, Python):** `CBK-11`–`CBK-13` mergeados en `main` (`POST /api/v1/contributions/quote`, `GET /api/v1/wallets/{studentId}`, semilla `student-ana`/`student-luis`, consumidor manual-ACK `contributions.seat-reserved.q`, Publisher Confirms, idempotencia en `processed_events`, reintentos acotados vía `contributions.seat-reserved.retry.q` con TTL 2000ms y DLQ `contributions.seat-reserved.dlq`).
+- [ ] Núcleo obligatorio — **en curso** (`EP-01`, `EP-02` y `EP-03` completos en `main`; resta `EP-04` Go `route-matcher-service`). Stack canónico (detalle en `docs/SAD/01` §1.5 y `docs/SAD/04` §4.1):
   - `rides-service` — Java 21 · Spring Boot 3 · `:8081` · `rides_schema` / `rides_user`.
   - `contributions-service` — Python 3.12 · FastAPI · `:8000` · `contributions_schema` / `contributions_user`.
   - `route-matcher-service` — Go 1.22 · gRPC · `:9090` · `geo_schema` / `geo_user`.
@@ -30,7 +32,7 @@
 > La hoja de ruta por tickets `CBK-01`–`CBK-24` y sus criterios de aceptación están en `docs/planificacion/02-matriz-trazabilidad.md`.
 
 ## Notas de continuidad para el siguiente agente
-- El repo **ya no es solo documentación**: hay código del EP-01 (Java: `eureka-server`, `api-gateway`, esqueleto de `rides-service`; Go: solo stubs generados bajo `services/route-matcher-service/gen/`; en la rama del CBK-11 está implementada la API de `contributions-service` (cotización, billeteras y semilla, con tests) pendiente de merge, y Rust aún no existe). Los comandos reales están en la sección «Comandos» de `AGENTS.md`; verifica el tooling antes de proponer otros.
+- El repo tiene implementados `EP-01` (infra/contratos/`eureka-server`/`api-gateway`), `EP-02` (`rides-service` Java completo) y `EP-03` (`contributions-service` Python completo); de Go solo existen los stubs generados bajo `services/route-matcher-service/gen/`, y Rust (`EP-05`) aún no existe. Los comandos reales están en la sección «Comandos» de `AGENTS.md`.
 - Paulo (`@Soulsilver-awsd`) asumió el rol **Dev 2 (Python/RabbitMQ/Web)**: CBK-11, CBK-12, CBK-13, CBK-20 y CBK-22 como responsable; no asignarle issues donde solo figura como apoyo (R).
 - Flujo de ramas del EP-01: secuencial y apilado; tras un squash a `main`, la rama siguiente se rebasó sobre el nuevo `main` descartando el commit ya absorbido. Si se repite ese flujo, mergear con squash y rebasar la siguiente rama antes de mergearla.
 - Mantén la consistencia entre SRS, SAD, ADR y la matriz de trazabilidad al cambiar requisitos.

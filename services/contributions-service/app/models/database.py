@@ -43,6 +43,6 @@ def get_session_factory(engine):
 
 def init_db(engine) -> None:
     # Importa los modelos para registrarlos en Base.metadata.
-    from app.models import contribution, wallet  # noqa: F401
+    from app.models import contribution, processed_event, wallet  # noqa: F401
 
     Base.metadata.create_all(engine)
