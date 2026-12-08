@@ -30,6 +30,7 @@ Verifica que un archivo/comando existe antes de usarlo o citarlo.
 | Despliegue, puertos y variables de entorno | docs/SAD/04-despliegue-observabilidad-y-seguridad.md |
 | Pruebas P01–P10 y evidencias | docs/SRS/05-plan-de-pruebas.md |
 | Tickets, responsables y trazabilidad CBK-* | docs/planificacion/02-matriz-trazabilidad.md |
+| Validación de entrada (REST `422`, gRPC `InvalidArgument`, evento inválido→DLQ) | .agents/skills/data-validation/SKILL.md |
 
 ## Comandos
 
@@ -44,3 +45,11 @@ Verifica que un archivo/comando existe antes de usarlo o citarlo.
 - Trabaja por ticket CBK-*; no inventes responsables ni usuarios (RACI está
   incompleto para Dev 2 y Dev 3).
 - Nunca subas secretos reales: solo .env.example.
+- Actualiza `.agents/STATE.md` (handoff vivo) con lo hecho, lo pendiente y las decisiones nuevas.
+
+## Configuración de agentes (`.agents/`)
+
+- `.agents/STATE.md` — handoff vivo entre sesiones: léelo al iniciar y actualízalo al cerrar una tarea.
+- `.agents/skills/data-validation/SKILL.md` — doble validación (REST `422`, gRPC `InvalidArgument`, evento inválido→DLQ) gobernada por `docs/SAD/03`; incluye validación de coordenadas para `route-matcher-service`.
+- `.opencode/opencode.json` — carga `AGENTS.md` + `.agents/STATE.md` como instrucciones (OpenCode lee config de proyecto desde `.opencode/` o la raíz).
+- `.agents/GEMINI.md` y `.agents/.windsurfrules.md` — directivas equivalentes para Gemini y Windsurf; apuntan a este `AGENTS.md` y a `STATE.md`.
