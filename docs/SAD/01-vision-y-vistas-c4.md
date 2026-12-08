@@ -48,7 +48,7 @@ flowchart TD
     User["Usuario / Navegador / carbook-cli"]
 
     subgraph Edge["Borde y Descubrimiento"]
-        Web["carbook-web · Nginx + Leaflet + SSE\nVoluntario · Puerto 3000"]
+        Web["carbook-web · React + Vite + Nginx + Leaflet + SSE\nVoluntario · Puerto 3000"]
         Gateway["api-gateway · Spring Cloud Gateway\nObligatorio · Puerto 8080"]
         Eureka["eureka-server · Spring Cloud Netflix\nObligatorio · Puerto 8761"]
     end

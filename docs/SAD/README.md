@@ -31,7 +31,7 @@ Este Documento de Arquitectura de Software (SAD) traduce la especificación func
 | **Ampliación voluntaria** | **`carbook-cli`** *(herramienta local)* | Rust (`clap` + `reqwest` + `tonic` + `lapin`) | CLI de verificación y chaos testing para automatizar `P01`–`P10`, inyectar duplicados (`P04`), forzar DLQ (`P06`) y generar evidencias reproducibles. |
 | **Ampliación voluntaria** | **OpenTelemetry + Jaeger** | OTLP (`jaegertracing/all-in-one`) | Trazabilidad distribuida end-to-end (`traceparent`) desde Gateway hasta Java, Go gRPC, Python REST, RabbitMQ y Rust. |
 | **Ampliación voluntaria** | **Resilience4j** | Java (`resilience4j-spring-boot3`) | Circuit Breaker y TimeLimiter sobre las llamadas síncronas de `rides-service` hacia Go (gRPC) y Python (REST). |
-| **Ampliación voluntaria** | **`carbook-web`** | Nginx + HTML/JS (`Leaflet` + SSE) | Evolución del [prototipo web](../prototype/index.html) conectada al `api-gateway` para demostrar `W01`–`W04` en vivo. |
+| **Ampliación voluntaria** | **`carbook-web`** | React + TypeScript + Vite + Nginx (`Leaflet` + SSE) | SPA conectada al `api-gateway` vía reverse proxy Nginx ([ADR-007](../ADR/ADR-007-frontend-react-vite-carbook-web.md)), evolucionada desde el [prototipo web](../prototype/index.html) para demostrar `W01`–`W04` en vivo. |
 
 ---
 
@@ -43,4 +43,4 @@ Este Documento de Arquitectura de Software (SAD) traduce la especificación func
 | [02-flujos-saga-y-resiliencia.md](./02-flujos-saga-y-resiliencia.md) | Máquina de estados de la Saga, secuencias completas (`P01` exitoso y `P07` compensación real), Outbox, idempotencia, reintentos, DLQ y resiliencia (`P02`–`P10`). |
 | [03-datos-y-contratos.md](./03-datos-y-contratos.md) | Aislamiento por esquemas PostgreSQL, diagrama ERD, contratos REST, contrato `.proto` gRPC, topología RabbitMQ y envolvente JSON de eventos. |
 | [04-despliegue-observabilidad-y-seguridad.md](./04-despliegue-observabilidad-y-seguridad.md) | Topología Docker Compose, `.env.example`, propagación de contexto OpenTelemetry + Jaeger, parámetros Resilience4j y estrategia de pruebas con `carbook-cli`. |
-| [05-decisiones-arquitectonicas-adr.md](./05-decisiones-arquitectonicas-adr.md) | Resumen e índice hacia el catálogo modular [docs/ADR/README.md](../ADR/README.md) (`ADR-001` a `ADR-006`). |
+| [05-decisiones-arquitectonicas-adr.md](./05-decisiones-arquitectonicas-adr.md) | Resumen e índice hacia el catálogo modular [docs/ADR/README.md](../ADR/README.md) (`ADR-001` a `ADR-007`). |

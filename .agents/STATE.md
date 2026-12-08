@@ -1,13 +1,13 @@
 # Estado Actual del Proyecto (Handoff Vivo)
 
-- **Fase actual:** Validación `EP-06` y cierre de `EP-05`. `EP-01`–`EP-04`, `CBK-17`/`CBK-18` (Rust), `CBK-19` (OpenTelemetry + Jaeger) y `CBK-23` (`P09`–`P10`) completados/mergeados. Siguen `CBK-20` (`carbook-web`, voluntario), `CBK-21`/`CBK-22` (`P01`–`P08`) y `CBK-24` (`README.md` final, PDF Moodle y video YouTube).
+- **Fase actual:** Validación `EP-06` y cierre de `EP-05`. `EP-01`–`EP-04`, `CBK-17`/`CBK-18` (Rust), `CBK-19` (OpenTelemetry + Jaeger), `CBK-23` (`P09`–`P10`), `ADR-007` (React + Vite para `carbook-web`) y `README.md` final completados. Siguen `CBK-20` (`carbook-web` en React, voluntario), `CBK-21`/`CBK-22` (`P01`–`P08`) y `CBK-24` (PDF Moodle y video YouTube).
 - **Última actualización:** 2026-12-08
 - **Fuente de verdad de alcance:** `INDICACIONES.md` (reto técnico integrador, pruebas `P01`–`P10`, rúbrica).
 
 ## Documentación lista (`docs/`)
 - **SRS** (`docs/SRS/`): introducción/alcance, arquitectura y componentes, requisitos funcionales (`RF-*`), no funcionales (`RNF-*`), plan de pruebas `P01`–`P10`, entregables y rúbrica.
 - **SAD** (`docs/SAD/`): vistas C4, flujos Saga/resiliencia, datos y contratos (PostgreSQL, REST, `.proto`, RabbitMQ), despliegue/observabilidad/seguridad, índice de ADRs.
-- **ADR** (`docs/ADR/`): `ADR-001`–`ADR-006` + plantilla `000-template.md`.
+- **ADR** (`docs/ADR/`): `ADR-001`–`ADR-007` + plantilla `000-template.md` (`ADR-007` formaliza React + TypeScript + Vite + Nginx para `carbook-web`).
 - **Planificación** (`docs/planificacion/`): matriz RACI (`EP-01`–`EP-06`) y matriz de trazabilidad (`CBK-01`–`CBK-24`).
 - **Wireframes** (`docs/wireframes/`) y **prototipo** autocontenido (`docs/prototype/index.html`).
 
@@ -31,13 +31,13 @@
   - `eureka-server` `:8761` + `api-gateway` `:8080`; `rabbitmq` `:5672`/`:15672` (exchange `carpool.events` topic + `carpool.dlx`); `postgres` `:5432` (PostgreSQL 16, 4 esquemas aislados).
   - Comunicaciones por DNS de Compose (sin IPs fijas); gRPC Java→Go con deadline `2000 ms`.
 - [ ] Ampliaciones voluntarias: Rust (`audit-stream-service` `:8090` + `carbook-cli`), OpenTelemetry/Jaeger (`:4317`/`:16686`, `CBK-19`) y `Resilience4j` **implementados**; resta `carbook-web` (`:3000`, `CBK-20`).
-  - **Decisión 2026-12-08:** `carbook-web` se implementa como **SPA React + Vite** en `frontend/` (no Nginx+HTML/JS como dicen `README.md`, `docs/SAD/01` y `docs/SAD/04`). Reglas en `.agents/skills/react-frontend/` y `.agents/skills/css-architecture/`. Los docs quedan desalineados a propósito (no se editan sin autorización).
+  - **Decisión 2026-12-08 (`ADR-007`):** `carbook-web` se implementa como **SPA React + TypeScript + Vite** (carpeta `frontend/`, servida por Nginx) y la documentación (`README.md`, `docs/SAD/*`, `docs/planificacion/*`) ya fue alineada a `ADR-007`. Reglas de desarrollo en `.agents/skills/react-frontend/` y `.agents/skills/css-architecture/`.
 - [ ] Pruebas `P01`–`P10` — **`P09` y `P10` ejecutadas y documentadas** (`docs/evidencias/P09-P10-grpc-go.md`); restan evidencias formales de `P01`–`P08` (`CBK-21`, `CBK-22`).
 
 > La hoja de ruta por tickets `CBK-01`–`CBK-24` y sus criterios de aceptación están en `docs/planificacion/02-matriz-trazabilidad.md`.
 
 ## Notas de continuidad para el siguiente agente
-- El repo tiene implementados `EP-01`–`EP-04`, `CBK-17`/`CBK-18` (Rust), `CBK-19` (Jaeger) y `CBK-23` (`P09`–`P10`); restan `CBK-20` (`carbook-web`, voluntario), `CBK-21`/`CBK-22` (`P01`–`P08`) y `CBK-24` (entrega final). Los comandos reales están en la sección «Comandos» de `AGENTS.md`.
+- El repo tiene implementados `EP-01`–`EP-04`, `CBK-17`/`CBK-18` (Rust), `CBK-19` (Jaeger), `CBK-23` (`P09`–`P10`), `ADR-007` (React en frontend) y documentación/`README.md` actualizados; restan `CBK-20` (`carbook-web` en React, voluntario), `CBK-21`/`CBK-22` (`P01`–`P08`) y el PDF/video final (`CBK-24`). Los comandos reales están en la sección «Comandos» de `AGENTS.md`.
 - Ángel (`@angelcontres`) asumió el rol **Dev 3 (Go gRPC / Rust / Observabilidad)**.
 - Paulo (`@Soulsilver-awsd`) asumió el rol **Dev 2 (Python/RabbitMQ/Web)**: CBK-11, CBK-12, CBK-13, CBK-20 y CBK-22 como responsable; no asignarle issues donde solo figura como apoyo (R).
 - Flujo de ramas del EP-01: secuencial y apilado; tras un squash a `main`, la rama siguiente se rebasó sobre el nuevo `main` descartando el commit ya absorbido. Si se repite ese flujo, mergear con squash y rebasar la siguiente rama antes de mergearla.

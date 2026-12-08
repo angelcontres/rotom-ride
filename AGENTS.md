@@ -7,7 +7,7 @@ y eventos por RabbitMQ. Arquitectura y servicios: README.md.
 ## Fuentes de verdad (en este orden)
 
 1. INDICACIONES.md — enunciado oficial, pruebas P01–P10 y rúbrica.
-2. docs/ADR/ — decisiones aceptadas (ADR-001 a ADR-006).
+2. docs/ADR/ — decisiones aceptadas (ADR-001 a ADR-007).
 3. docs/SAD/ — diseño, contratos y despliegue.
 4. docs/SRS/ — requisitos RF-*/RNF-* y plan de pruebas.
 
@@ -15,7 +15,7 @@ Si hay contradicción entre documentos, señálala; no la resuelvas en silencio.
 
 ## Estado actual del repo
 
-La implementación avanza por épicas sobre `docs/`: `EP-01` (infra/contratos), `EP-02` (`rides-service` Java), `EP-03` (`contributions-service` Python), `EP-04` (`route-matcher-service` Go) y parte de `EP-05` (`audit-stream-service` + `carbook-cli` en Rust, Resilience4j) están implementados; restan `CBK-19` (Jaeger), `CBK-20` (`carbook-web`) y `EP-06` (evidencias `P01`–`P10` y entrega). Consulta `.agents/STATE.md` antes de asumir que un servicio o comando ya existe.
+La implementación avanza por épicas sobre `docs/`: `EP-01` (infra/contratos), `EP-02` (`rides-service` Java), `EP-03` (`contributions-service` Python), `EP-04` (`route-matcher-service` Go), `EP-05` casi completo (`audit-stream-service` + `carbook-cli` en Rust, `Resilience4j`, `OpenTelemetry` + Jaeger) y `CBK-23` (`P09`–`P10` en vivo) están implementados en `main`; restan `CBK-20` (`carbook-web` en React + Vite según `ADR-007`, voluntario), `CBK-21`/`CBK-22` (evidencias `P01`–`P08`) y `CBK-24` (PDF Moodle y video YouTube). Consulta `.agents/STATE.md` antes de asumir que un servicio o comando ya existe.
 
 ## Según la tarea, consulta
 
