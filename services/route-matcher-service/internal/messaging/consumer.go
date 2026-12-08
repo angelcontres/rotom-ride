@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"log"
 	"math"
+	"regexp"
 	"strconv"
 	"strings"
 	"time"
@@ -26,6 +27,8 @@ const (
 	DefaultMaxRetries   = 3
 	RetryTTLMs          = int32(2000)
 )
+
+var passengerIDPattern = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9._-]*$`)
 
 // RideLifecycleEnvelope represents the standard JSON event envelope from rides-service Outbox.
 type RideLifecycleEnvelope struct {
@@ -112,7 +115,7 @@ func ParseAndValidate(body []byte) (storage.RideLifecycleUpdate, error) {
 	}
 
 	passengerID := strings.TrimSpace(env.Payload.PassengerID)
-	if passengerID == "" || len(passengerID) > 64 {
+	if passengerID == "" || len(passengerID) > 64 || !passengerIDPattern.MatchString(passengerID) {
 		return storage.RideLifecycleUpdate{}, &PermanentError{Reason: "invalid payload.passengerId"}
 	}
 
@@ -154,12 +157,9 @@ func (c *Consumer) HandleMessage(ctx context.Context, body []byte, headers amqp.
 
 	update, err := ParseAndValidate(body)
 	if err != nil {
-		var permErr *PermanentError
-		if errors.As(err, &permErr) {
-			logEvent("ERROR", "", "", "INVALID_EVENT_TO_DLQ", permErr.Reason)
-			_ = ops.Nack(false, false)
-			return
-		}
+		logEvent("ERROR", "", "", "INVALID_EVENT_TO_DLQ", err.Error())
+		_ = ops.Nack(false, false)
+		return
 	}
 
 	duplicate, err := c.repo.ProcessRideLifecycleEvent(ctx, update)
@@ -222,6 +222,9 @@ func (c *Consumer) consumeLoop(ctx context.Context) error {
 
 	if err := c.declareTopology(ch); err != nil {
 		return fmt.Errorf("declare topology: %w", err)
+	}
+	if err := ch.Confirm(false); err != nil {
+		return fmt.Errorf("enable publisher confirms: %w", err)
 	}
 	if err := ch.Qos(c.prefetch, 0, false); err != nil {
 		return fmt.Errorf("set qos: %w", err)
@@ -292,7 +295,7 @@ func (a *amqpDeliveryOps) Nack(multiple, requeue bool) error {
 }
 
 func (a *amqpDeliveryOps) RepublishRetry(ctx context.Context, body []byte, headers amqp.Table, correlationID string) error {
-	return a.channel.PublishWithContext(
+	dConf, err := a.channel.PublishWithDeferredConfirmWithContext(
 		ctx,
 		"",
 		RetryQueueName,
@@ -306,6 +309,17 @@ func (a *amqpDeliveryOps) RepublishRetry(ctx context.Context, body []byte, heade
 			Body:          body,
 		},
 	)
+	if err != nil {
+		return err
+	}
+	acked, err := dConf.WaitContext(ctx)
+	if err != nil {
+		return err
+	}
+	if !acked {
+		return errors.New("broker nacked retry republish")
+	}
+	return nil
 }
 
 func retryCount(headers amqp.Table) int {

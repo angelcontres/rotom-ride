@@ -139,6 +139,19 @@ func TestHandleMessage_InvalidPayloadToDLQ(t *testing.T) {
 	if len(ops2.nacked) != 1 || ops2.nacked[0] != false {
 		t.Fatalf("expected Nack(requeue=false) on invalid lat, got %v", ops2.nacked)
 	}
+
+	// Invalid passengerId pattern -> DLQ
+	badPassenger := sampleEventJSON("RideConfirmed", "")
+	var mp map[string]any
+	_ = json.Unmarshal(badPassenger, &mp)
+	mp["payload"].(map[string]any)["passengerId"] = "bad student!"
+	badPassengerBytes, _ := json.Marshal(mp)
+
+	ops3 := &fakeDeliveryOps{}
+	consumer.HandleMessage(context.Background(), badPassengerBytes, nil, ops3)
+	if len(ops3.nacked) != 1 || ops3.nacked[0] != false {
+		t.Fatalf("expected Nack(requeue=false) on invalid passengerId, got %v", ops3.nacked)
+	}
 }
 
 func TestHandleMessage_TransientErrorRetriesThenExhaustsToDLQ(t *testing.T) {
