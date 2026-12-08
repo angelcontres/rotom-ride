@@ -1,0 +1,104 @@
+{
+  "info": {
+    "_postman_id": "a7f2c901-8b3e-4d1a-9f11-carbook00001",
+    "name": "CARBOOK · Rotom Ride (API Gateway :8080)",
+    "description": "Colección HTTP para pruebas P01-P10 sobre api-gateway (http://localhost:8080)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" },
+    { "key": "routeId", "value": "" },
+    { "key": "requestId", "value": "" },
+    { "key": "correlationId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "1. Publicar Ruta (POST /api/v1/routes)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"driverId\": \"driver-carlos\",\n  \"driverName\": \"Carlos\",\n  \"vehicleLabel\": \"Chevrolet Spark Blanco\",\n  \"originName\": \"Campus Central\",\n  \"destinationName\": \"Parque La Carolina\",\n  \"waypoints\": [\n    { \"name\": \"Campus Central\", \"lat\": -0.198, \"lng\": -78.498 },\n    { \"name\": \"Parque La Carolina\", \"lat\": -0.180653, \"lng\": -78.484863 }\n  ],\n  \"endLat\": -0.180653,\n  \"endLng\": -78.484863,\n  \"maxDetourMeters\": 500,\n  \"contributionCents\": 100,\n  \"totalSeats\": 3,\n  \"departureTime\": \"18:00\"\n}"
+        },
+        "url": "{{baseUrl}}/api/v1/routes"
+      }
+    },
+    {
+      "name": "2. Listar Rutas (GET /api/v1/routes)",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/routes?availableOnly=true"
+      }
+    },
+    {
+      "name": "3. Solicitar Cupo P01 - Exitoso (student-ana)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"routeId\": \"{{routeId}}\",\n  \"passengerId\": \"student-ana\",\n  \"dropoffLat\": -0.1815,\n  \"dropoffLng\": -78.484863,\n  \"simulateTransientError\": false,\n  \"simulatePermanentError\": false\n}"
+        },
+        "url": "{{baseUrl}}/api/v1/ride-requests"
+      }
+    },
+    {
+      "name": "4. Solicitar Cupo P05 - Error Transitorio (reintentos x3)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"routeId\": \"{{routeId}}\",\n  \"passengerId\": \"student-ana\",\n  \"dropoffLat\": -0.1815,\n  \"dropoffLng\": -78.484863,\n  \"simulateTransientError\": true,\n  \"simulatePermanentError\": false\n}"
+        },
+        "url": "{{baseUrl}}/api/v1/ride-requests"
+      }
+    },
+    {
+      "name": "5. Solicitar Cupo P06 - Error Permanente (DLQ)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"routeId\": \"{{routeId}}\",\n  \"passengerId\": \"student-ana\",\n  \"dropoffLat\": -0.1815,\n  \"dropoffLng\": -78.484863,\n  \"simulateTransientError\": false,\n  \"simulatePermanentError\": true\n}"
+        },
+        "url": "{{baseUrl}}/api/v1/ride-requests"
+      }
+    },
+    {
+      "name": "6. Solicitar Cupo P07 - Compensación (student-luis)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"routeId\": \"{{routeId}}\",\n  \"passengerId\": \"student-luis\",\n  \"dropoffLat\": -0.1815,\n  \"dropoffLng\": -78.484863\n}"
+        },
+        "url": "{{baseUrl}}/api/v1/ride-requests"
+      }
+    },
+    {
+      "name": "7. Consultar Estado Saga (GET /api/v1/ride-requests/:id)",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/ride-requests/{{requestId}}"
+      }
+    },
+    {
+      "name": "8. Consultar Billetera (GET /api/v1/wallets/:studentId)",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/wallets/student-ana"
+      }
+    },
+    {
+      "name": "9. Auditoría Saga por correlationId (GET /api/v1/audit/sagas/:correlationId)",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/audit/sagas/{{correlationId}}"
+      }
+    }
+  ]
+}

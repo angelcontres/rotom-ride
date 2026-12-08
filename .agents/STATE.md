@@ -1,6 +1,6 @@
 # Estado Actual del Proyecto (Handoff Vivo)
 
-- **Fase actual:** Validación `EP-06` y cierre de `EP-05`. `EP-01`–`EP-04`, `CBK-17`/`CBK-18` (Rust), `CBK-19` (OpenTelemetry + Jaeger), `CBK-21` (`P01`/`P07`/`P08` en rama `feat/cbk-21-evidencias-p01-p07-p08`), `CBK-23` (`P09`–`P10`), `ADR-007` (React + Vite para `carbook-web`) y `README.md` final completados. Siguen `CBK-20` (`carbook-web` en React, voluntario), `CBK-22` (`P02`–`P06`) y `CBK-24` (PDF Moodle y video YouTube).
+- **Fase actual:** Validación `EP-06` y cierre de `EP-05`. `EP-01`–`EP-04`, `CBK-17`/`CBK-18` (Rust), `CBK-19` (OpenTelemetry + Jaeger), `CBK-21` (`P01`/`P07`/`P08`), `CBK-22` (`P02`–`P06` en rama `feat/cbk-22-evidencias-p02-p06`), `CBK-23` (`P09`–`P10`), `ADR-007` (React + Vite para `carbook-web`) y `README.md` final completados. Siguen `CBK-20` (`carbook-web` en React, voluntario) y `CBK-24` (PDF Moodle y video YouTube).
 - **Última actualización:** 2026-12-08
 - **Fuente de verdad de alcance:** `INDICACIONES.md` (reto técnico integrador, pruebas `P01`–`P10`, rúbrica).
 
@@ -22,6 +22,7 @@
 - [x] **EP-03 hecho (`contributions-service`, Python):** `CBK-11`–`CBK-13` mergeados en `main` (`POST /api/v1/contributions/quote`, `GET /api/v1/wallets/{studentId}`, semilla `student-ana`/`student-luis`, consumidor manual-ACK `contributions.seat-reserved.q`, Publisher Confirms, idempotencia en `processed_events`, reintentos acotados vía `contributions.seat-reserved.retry.q` con TTL 2000ms y DLQ `contributions.seat-reserved.dlq`).
 - [x] **EP-04 hecho (`route-matcher-service`, Go):** `CBK-14`–`CBK-16` mergeados en `main` (servidor gRPC `EvaluateDropoffProximity` con Haversine, validación `InvalidArgument`, persistencia `geo_schema.proximity_evaluations`, consumidor RabbitMQ `geo.ride-lifecycle.q` para `RideConfirmed`/`RideCancelled`, `confirmed_dropoffs`, idempotencia en `processed_events`, ACK manual, reintentos vía `geo.ride-lifecycle.retry.q` y DLQ `geo.ride-lifecycle.dlq`, `Dockerfile` multi-stage y pruebas unitarias).
 - [x] **`CBK-21` hecho (`P01`, `P07`, `P08` en vivo, rama `feat/cbk-21-evidencias-p01-p07-p08`):** `scripts/verify-p01-p07-p08.sh` y evidencias reales en `docs/evidencias/P01-P07-P08-saga-outbox.md` (flujo `CONFIRMED`, compensación `CANCELLED_COMPENSATED` + `available_seats + 1`, caída de RabbitMQ con `outbox_events(PENDING)` y despacho `SENT` al reiniciar).
+- [x] **`CBK-22` hecho (`P02`–`P06` en vivo, rama `feat/cbk-22-evidencias-p02-p06`):** `scripts/verify-p02-p06.sh`, colección Postman `docs/evidencias/carbook-postman-collection.json` y evidencias reales en `docs/evidencias/P02-P06-rabbitmq-resiliencia.md` (`Ready`, recuperación, deduplicación `processed_events`, reintentos `retry.q` y DLQ).
 - [x] **`CBK-23` hecho (`P09` y `P10` en vivo, mergeado en `main`):** `scripts/verify-p09-p10.ps1`, `scripts/verify-p09-p10.sh` y evidencias reales en `docs/evidencias/P09-P10-grpc-go.md` (`grpcurl`, `202`/`CONFIRMED`, `422` fuera de rango, caída Go `503`/`FAILED_VALIDATION` con cupo intacto y recuperación; además fijados fines de línea LF en `*.sh` vía `.gitattributes` para Windows/Docker).
 - [x] **`CBK-19` hecho (OpenTelemetry + Jaeger, mergeado en `main`):** Java agent en `api-gateway` y `rides-service`, `otelgrpc` + OTLP + extracción AMQP `traceparent` en `route-matcher-service` (Go), `FastAPIInstrumentor` + OTLP + propagación AMQP `traceparent` en `contributions-service` (Python) y variables OTel en `docker-compose.yml` / `.env.example`.
 - [x] **`CBK-17` y `CBK-18` hechos (Rust, `EP-05`):** `services/audit-stream-service/` (`tokio` + `lapin` `#` + `sqlx` `audit_schema` + `axum` REST/SSE + `Dockerfile`) y `tools/carbook-cli/` (`clap` + `reqwest` + `lapin` + `grpcurl` para `P01`/`P04`/`P06`/`P07`/`P09`).
@@ -33,7 +34,7 @@
   - Comunicaciones por DNS de Compose (sin IPs fijas); gRPC Java→Go con deadline `2000 ms`.
 - [ ] Ampliaciones voluntarias: Rust (`audit-stream-service` `:8090` + `carbook-cli`), OpenTelemetry/Jaeger (`:4317`/`:16686`, `CBK-19`) y `Resilience4j` **implementados**; resta `carbook-web` (`:3000`, `CBK-20`).
   - **Decisión 2026-12-08 (`ADR-007`):** `carbook-web` se implementa como **SPA React + TypeScript + Vite** (carpeta `frontend/`, servida por Nginx) y la documentación (`README.md`, `docs/SAD/*`, `docs/planificacion/*`) ya fue alineada a `ADR-007`. Reglas de desarrollo en `.agents/skills/react-frontend/` y `.agents/skills/css-architecture/`.
-- [ ] Pruebas `P01`–`P10` — **`P01`, `P07`, `P08`, `P09` y `P10` ejecutadas y documentadas** (`docs/evidencias/`); restan evidencias formales de `P02`–`P06` (`CBK-22`).
+- [x] Pruebas `P01`–`P10` — **100 % ejecutadas y documentadas** (`docs/evidencias/P01-P07-P08-saga-outbox.md`, `P02-P06-rabbitmq-resiliencia.md`, `P09-P10-grpc-go.md`).
 
 > La hoja de ruta por tickets `CBK-01`–`CBK-24` y sus criterios de aceptación están en `docs/planificacion/02-matriz-trazabilidad.md`.
 
