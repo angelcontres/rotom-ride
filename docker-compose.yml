@@ -1,0 +1,248 @@
+# CARBOOK · Rotom Ride — entorno Docker Compose (CBK-01)
+#
+# Infraestructura (default): postgres, rabbitmq
+# Servicios de negocio:      docker compose --profile app up --build
+#                            (Java en CBK-05; Python/Go en CBK-11/14)
+# Ampliaciones voluntarias:  --profile voluntary (Rust/web)
+#                            --profile observability (Jaeger)
+#
+# Los servicios se resuelven por DNS interno de Compose (nombres de servicio),
+# nunca por IPs fijas. Eureka solo registra servicios Java (rides-service).
+
+name: carbook
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-carbook}
+      POSTGRES_USER: ${POSTGRES_ADMIN_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_ADMIN_PASSWORD:-CHANGE_ME_LOCAL_ONLY}
+      # Solo para el script de inicialización (CBK-02); ver infra/postgres/
+      RIDES_DB_PASSWORD: ${RIDES_DB_PASSWORD:-CHANGE_ME_RIDES}
+      CONTRIBUTIONS_DB_PASSWORD: ${CONTRIBUTIONS_DB_PASSWORD:-CHANGE_ME_CONTRIBUTIONS}
+      GEO_DB_PASSWORD: ${GEO_DB_PASSWORD:-CHANGE_ME_GEO}
+      AUDIT_DB_PASSWORD: ${AUDIT_DB_PASSWORD:-CHANGE_ME_AUDIT}
+    ports:
+      - "${POSTGRES_HOST_PORT:-5432}:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./infra/postgres:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks:
+      - carbook-net
+
+  rabbitmq:
+    image: rabbitmq:3.13-management-alpine
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-carbook_mq}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:-CHANGE_ME_MQ}
+    ports:
+      - "${RABBITMQ_HOST_PORT:-5672}:5672"
+      - "${RABBITMQ_MANAGEMENT_HOST_PORT:-15672}:15672"
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks:
+      - carbook-net
+
+  # CBK-03 · One-shot: declara exchanges/colas/bindings (definitions.json)
+  # vía la Management API y termina. Idempotente.
+  rabbitmq-topology:
+    image: python:3.12-alpine
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    environment:
+      RABBITMQ_API_URL: http://rabbitmq:15672/api
+      RABBITMQ_USER: ${RABBITMQ_USER:-carbook_mq}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:-CHANGE_ME_MQ}
+      RABBITMQ_DEFINITIONS: /infra/rabbitmq/definitions.json
+    volumes:
+      - ./infra/rabbitmq:/infra/rabbitmq:ro
+    command: ["python3", "/infra/rabbitmq/apply_topology.py"]
+    networks:
+      - carbook-net
+
+  # --- Servicios de negocio (perfil app; Dockerfile en tickets posteriores) ---
+
+  eureka-server:
+    profiles: ["app"]
+    build:
+      context: ./services/eureka-server
+    ports:
+      - "8761:8761"
+    networks:
+      - carbook-net
+
+  contributions-service:
+    profiles: ["app"]
+    build:
+      context: ./services/contributions-service
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    environment:
+      POSTGRES_HOST: ${POSTGRES_HOST:-postgres}
+      POSTGRES_PORT: ${POSTGRES_PORT:-5432}
+      POSTGRES_DB: ${POSTGRES_DB:-carbook}
+      CONTRIBUTIONS_DB_USER: ${CONTRIBUTIONS_DB_USER:-contributions_user}
+      CONTRIBUTIONS_DB_PASSWORD: ${CONTRIBUTIONS_DB_PASSWORD:-CHANGE_ME_CONTRIBUTIONS}
+      RABBITMQ_HOST: ${RABBITMQ_HOST:-rabbitmq}
+      RABBITMQ_PORT: ${RABBITMQ_PORT:-5672}
+      RABBITMQ_USER: ${RABBITMQ_USER:-carbook_mq}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:-CHANGE_ME_MQ}
+      RABBITMQ_EXCHANGE: ${RABBITMQ_EXCHANGE:-carpool.events}
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-http://jaeger:4317}
+    ports:
+      - "8000:8000"
+    networks:
+      - carbook-net
+
+  route-matcher-service:
+    profiles: ["app"]
+    build:
+      context: ./services/route-matcher-service
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    environment:
+      POSTGRES_HOST: ${POSTGRES_HOST:-postgres}
+      POSTGRES_PORT: ${POSTGRES_PORT:-5432}
+      POSTGRES_DB: ${POSTGRES_DB:-carbook}
+      GEO_DB_USER: ${GEO_DB_USER:-geo_user}
+      GEO_DB_PASSWORD: ${GEO_DB_PASSWORD:-CHANGE_ME_GEO}
+      RABBITMQ_HOST: ${RABBITMQ_HOST:-rabbitmq}
+      RABBITMQ_PORT: ${RABBITMQ_PORT:-5672}
+      RABBITMQ_USER: ${RABBITMQ_USER:-carbook_mq}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:-CHANGE_ME_MQ}
+      RABBITMQ_EXCHANGE: ${RABBITMQ_EXCHANGE:-carpool.events}
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-http://jaeger:4317}
+    ports:
+      - "9090:9090"
+    networks:
+      - carbook-net
+
+  rides-service:
+    profiles: ["app"]
+    build:
+      context: .
+      dockerfile: services/rides-service/Dockerfile
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      eureka-server:
+        condition: service_started
+    environment:
+      POSTGRES_HOST: ${POSTGRES_HOST:-postgres}
+      POSTGRES_PORT: ${POSTGRES_PORT:-5432}
+      POSTGRES_DB: ${POSTGRES_DB:-carbook}
+      RIDES_DB_USER: ${RIDES_DB_USER:-rides_user}
+      RIDES_DB_PASSWORD: ${RIDES_DB_PASSWORD:-CHANGE_ME_RIDES}
+      RABBITMQ_HOST: ${RABBITMQ_HOST:-rabbitmq}
+      RABBITMQ_PORT: ${RABBITMQ_PORT:-5672}
+      RABBITMQ_USER: ${RABBITMQ_USER:-carbook_mq}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:-CHANGE_ME_MQ}
+      RABBITMQ_EXCHANGE: ${RABBITMQ_EXCHANGE:-carpool.events}
+      EUREKA_URI: ${EUREKA_URI:-http://eureka-server:8761/eureka/}
+      CONTRIBUTIONS_BASE_URL: ${CONTRIBUTIONS_BASE_URL:-http://contributions-service:8000}
+      ROUTE_MATCHER_GRPC_HOST: ${ROUTE_MATCHER_GRPC_HOST:-route-matcher-service}
+      ROUTE_MATCHER_GRPC_PORT: ${ROUTE_MATCHER_GRPC_PORT:-9090}
+      ROUTE_MATCHER_GRPC_DEADLINE_MS: ${ROUTE_MATCHER_GRPC_DEADLINE_MS:-2000}
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-http://jaeger:4317}
+    ports:
+      - "8081:8081"
+    networks:
+      - carbook-net
+
+  api-gateway:
+    profiles: ["app"]
+    build:
+      context: ./services/api-gateway
+    depends_on:
+      eureka-server:
+        condition: service_started
+      rides-service:
+        condition: service_started
+    environment:
+      EUREKA_URI: ${EUREKA_URI:-http://eureka-server:8761/eureka/}
+      CONTRIBUTIONS_BASE_URL: ${CONTRIBUTIONS_BASE_URL:-http://contributions-service:8000}
+      AUDIT_SERVICE_BASE_URL: ${AUDIT_SERVICE_BASE_URL:-http://audit-stream-service:8090}
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-http://jaeger:4317}
+    ports:
+      - "8080:8080"
+    networks:
+      - carbook-net
+
+  # --- Ampliaciones voluntarias ---
+
+  audit-stream-service:
+    profiles: ["voluntary"]
+    build:
+      context: ./services/audit-stream-service
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    environment:
+      POSTGRES_HOST: ${POSTGRES_HOST:-postgres}
+      POSTGRES_PORT: ${POSTGRES_PORT:-5432}
+      POSTGRES_DB: ${POSTGRES_DB:-carbook}
+      AUDIT_DB_USER: ${AUDIT_DB_USER:-audit_user}
+      AUDIT_DB_PASSWORD: ${AUDIT_DB_PASSWORD:-CHANGE_ME_AUDIT}
+      RABBITMQ_HOST: ${RABBITMQ_HOST:-rabbitmq}
+      RABBITMQ_PORT: ${RABBITMQ_PORT:-5672}
+      RABBITMQ_USER: ${RABBITMQ_USER:-carbook_mq}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:-CHANGE_ME_MQ}
+      RABBITMQ_EXCHANGE: ${RABBITMQ_EXCHANGE:-carpool.events}
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-http://jaeger:4317}
+    ports:
+      - "8090:8090"
+    networks:
+      - carbook-net
+
+  carbook-web:
+    profiles: ["voluntary"]
+    build:
+      context: ./services/carbook-web
+    depends_on:
+      api-gateway:
+        condition: service_started
+    ports:
+      - "3000:80"
+    networks:
+      - carbook-net
+
+  jaeger:
+    profiles: ["observability"]
+    image: jaegertracing/all-in-one:1.62.0
+    environment:
+      COLLECTOR_OTLP_ENABLED: "true"
+    ports:
+      - "16686:16686"
+      - "4317:4317"
+    networks:
+      - carbook-net
+
+networks:
+  carbook-net:
+    driver: bridge
+
+volumes:
+  postgres-data:
+  rabbitmq-data:

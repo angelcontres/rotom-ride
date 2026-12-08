@@ -34,8 +34,11 @@ Verifica que un archivo/comando existe antes de usarlo o citarlo.
 
 ## Comandos
 
-<!-- Pendiente: al crear el primer servicio, registrar aquí los comandos
-     reales de build/test/run de Java, Python y Go, y borrar este comentario. -->
+- Infra: `docker compose --env-file .env.example up -d --wait postgres rabbitmq`
+  (el servicio one-shot `rabbitmq-topology` aplica la topología al arrancar).
+- Java (`eureka-server`, `api-gateway`, `rides-service`): `mvn -f services/<servicio>/pom.xml test`
+- Go (`route-matcher-service`, por ahora solo stubs generados): `go build ./...` dentro de esa carpeta.
+- Python: pendiente (EP-03).
 
 ## Al terminar un cambio
 

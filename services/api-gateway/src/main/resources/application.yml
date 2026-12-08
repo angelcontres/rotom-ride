@@ -1,0 +1,38 @@
+server:
+  port: ${SERVER_PORT:8080}
+
+spring:
+  application:
+    name: api-gateway
+  cloud:
+    gateway:
+      routes:
+        # Java: descubierto vía Eureka (lb://)
+        - id: rides-service
+          uri: lb://rides-service
+          predicates:
+            - Path=/api/v1/routes,/api/v1/routes/**,/api/v1/ride-requests,/api/v1/ride-requests/**
+        # Python: DNS interno de Compose (no se registra en Eureka)
+        - id: contributions-service
+          uri: ${CONTRIBUTIONS_BASE_URL:http://contributions-service:8000}
+          predicates:
+            - Path=/api/v1/contributions,/api/v1/contributions/**,/api/v1/wallets/**,/api/v1/wallets/*
+        # Rust (voluntario): DNS interno de Compose
+        - id: audit-stream-service
+          uri: ${AUDIT_SERVICE_BASE_URL:http://audit-stream-service:8090}
+          predicates:
+            - Path=/api/v1/audit/**
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URI:http://eureka-server:8761/eureka/}
+  instance:
+    hostname: ${EUREKA_HOSTNAME:api-gateway}
+    prefer-ip-address: false
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,gateway
