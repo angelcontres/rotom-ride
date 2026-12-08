@@ -2,7 +2,7 @@
 #
 # Infraestructura (default): postgres, rabbitmq
 # Servicios de negocio:      docker compose --profile app up --build
-#                            (requiere los Dockerfile de CBK-05/06/11/14)
+#                            (Java en CBK-05; Python/Go en CBK-11/14)
 # Ampliaciones voluntarias:  --profile voluntary (Rust/web)
 #                            --profile observability (Jaeger)
 #
@@ -138,7 +138,8 @@ services:
   rides-service:
     profiles: ["app"]
     build:
-      context: ./services/rides-service
+      context: .
+      dockerfile: services/rides-service/Dockerfile
     depends_on:
       postgres:
         condition: service_healthy
