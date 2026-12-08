@@ -1,6 +1,6 @@
 # Estado Actual del Proyecto (Handoff Vivo)
 
-- **Fase actual:** Validación `EP-06` y cierre de `EP-05`. `EP-01`–`EP-04` y `CBK-23` (`P09`–`P10`) mergeados en `main`. `CBK-19` (OpenTelemetry + Jaeger) en `PR #43`, `CBK-17`/`CBK-18` (Rust) en `PR #42`. Siguen `CBK-20` (`carbook-web`), `CBK-21`/`CBK-22` (`P01`–`P08`) y `CBK-24` (entrega PDF/video).
+- **Fase actual:** Validación `EP-06` y cierre de `EP-05`. `EP-01`–`EP-04`, `CBK-17`/`CBK-18` (Rust), `CBK-19` (OpenTelemetry + Jaeger) y `CBK-23` (`P09`–`P10`) completados/mergeados. Siguen `CBK-20` (`carbook-web`, voluntario), `CBK-21`/`CBK-22` (`P01`–`P08`) y `CBK-24` (`README.md` final, PDF Moodle y video YouTube).
 - **Última actualización:** 2026-12-08
 - **Fuente de verdad de alcance:** `INDICACIONES.md` (reto técnico integrador, pruebas `P01`–`P10`, rúbrica).
 
@@ -22,20 +22,21 @@
 - [x] **EP-03 hecho (`contributions-service`, Python):** `CBK-11`–`CBK-13` mergeados en `main` (`POST /api/v1/contributions/quote`, `GET /api/v1/wallets/{studentId}`, semilla `student-ana`/`student-luis`, consumidor manual-ACK `contributions.seat-reserved.q`, Publisher Confirms, idempotencia en `processed_events`, reintentos acotados vía `contributions.seat-reserved.retry.q` con TTL 2000ms y DLQ `contributions.seat-reserved.dlq`).
 - [x] **EP-04 hecho (`route-matcher-service`, Go):** `CBK-14`–`CBK-16` mergeados en `main` (servidor gRPC `EvaluateDropoffProximity` con Haversine, validación `InvalidArgument`, persistencia `geo_schema.proximity_evaluations`, consumidor RabbitMQ `geo.ride-lifecycle.q` para `RideConfirmed`/`RideCancelled`, `confirmed_dropoffs`, idempotencia en `processed_events`, ACK manual, reintentos vía `geo.ride-lifecycle.retry.q` y DLQ `geo.ride-lifecycle.dlq`, `Dockerfile` multi-stage y pruebas unitarias).
 - [x] **`CBK-23` hecho (`P09` y `P10` en vivo, mergeado en `main`):** `scripts/verify-p09-p10.ps1`, `scripts/verify-p09-p10.sh` y evidencias reales en `docs/evidencias/P09-P10-grpc-go.md` (`grpcurl`, `202`/`CONFIRMED`, `422` fuera de rango, caída Go `503`/`FAILED_VALIDATION` con cupo intacto y recuperación; además fijados fines de línea LF en `*.sh` vía `.gitattributes` para Windows/Docker).
-- [x] **`CBK-19` hecho (OpenTelemetry + Jaeger):** Java agent en `api-gateway` y `rides-service`, `otelgrpc` + OTLP + extracción AMQP `traceparent` en `route-matcher-service` (Go), `FastAPIInstrumentor` + OTLP + propagación AMQP `traceparent` en `contributions-service` (Python) y variables OTel en `docker-compose.yml` / `.env.example` (en rama `feat/cbk-19-opentelemetry-jaeger`).
-- [ ] Núcleo obligatorio — **listo en código** (`EP-01`–`EP-04` implementados; falta integración/evidencias `P01`–`P10`). Stack canónico (detalle en `docs/SAD/01` §1.5 y `docs/SAD/04` §4.1):
+- [x] **`CBK-19` hecho (OpenTelemetry + Jaeger, mergeado en `main`):** Java agent en `api-gateway` y `rides-service`, `otelgrpc` + OTLP + extracción AMQP `traceparent` en `route-matcher-service` (Go), `FastAPIInstrumentor` + OTLP + propagación AMQP `traceparent` en `contributions-service` (Python) y variables OTel en `docker-compose.yml` / `.env.example`.
+- [x] **`CBK-17` y `CBK-18` hechos (Rust, `EP-05`):** `services/audit-stream-service/` (`tokio` + `lapin` `#` + `sqlx` `audit_schema` + `axum` REST/SSE + `Dockerfile`) y `tools/carbook-cli/` (`clap` + `reqwest` + `lapin` + `grpcurl` para `P01`/`P04`/`P06`/`P07`/`P09`).
+- [x] Núcleo obligatorio — **listo en `main`** (`EP-01`–`EP-04` mergeados; `P09`–`P10` verificadas en vivo; faltan evidencias `P01`–`P08` y entrega `CBK-24`). Stack canónico (detalle en `docs/SAD/01` §1.5 y `docs/SAD/04` §4.1):
   - `rides-service` — Java 21 · Spring Boot 3 · `:8081` · `rides_schema` / `rides_user`.
   - `contributions-service` — Python 3.12 · FastAPI · `:8000` · `contributions_schema` / `contributions_user`.
   - `route-matcher-service` — Go 1.22 · gRPC · `:9090` · `geo_schema` / `geo_user`.
   - `eureka-server` `:8761` + `api-gateway` `:8080`; `rabbitmq` `:5672`/`:15672` (exchange `carpool.events` topic + `carpool.dlx`); `postgres` `:5432` (PostgreSQL 16, 4 esquemas aislados).
   - Comunicaciones por DNS de Compose (sin IPs fijas); gRPC Java→Go con deadline `2000 ms`.
-- [ ] Ampliaciones voluntarias (Rust `audit-stream-service` `:8090`/`carbook-cli`, OpenTelemetry/Jaeger `:4317`/`:16686`, Resilience4j, `carbook-web` `:3000`) — **no implementadas**.
+- [ ] Ampliaciones voluntarias: Rust (`audit-stream-service` `:8090` + `carbook-cli`), OpenTelemetry/Jaeger (`:4317`/`:16686`, `CBK-19`) y `Resilience4j` **implementados**; resta `carbook-web` (`:3000`, `CBK-20`).
 - [ ] Pruebas `P01`–`P10` — **`P09` y `P10` ejecutadas y documentadas** (`docs/evidencias/P09-P10-grpc-go.md`); restan evidencias formales de `P01`–`P08` (`CBK-21`, `CBK-22`).
 
 > La hoja de ruta por tickets `CBK-01`–`CBK-24` y sus criterios de aceptación están en `docs/planificacion/02-matriz-trazabilidad.md`.
 
 ## Notas de continuidad para el siguiente agente
-- El repo tiene implementados `EP-01` (infra/contratos/`eureka-server`/`api-gateway`), `EP-02` (`rides-service` Java completo), `EP-03` (`contributions-service` Python completo) y `EP-04` (`route-matcher-service` Go completo en `feat/ep04-route-matcher-service`); Rust (`EP-05`) aún no existe. Los comandos reales están en la sección «Comandos» de `AGENTS.md`.
+- El repo tiene implementados `EP-01`–`EP-04`, `CBK-17`/`CBK-18` (Rust), `CBK-19` (Jaeger) y `CBK-23` (`P09`–`P10`); restan `CBK-20` (`carbook-web`, voluntario), `CBK-21`/`CBK-22` (`P01`–`P08`) y `CBK-24` (entrega final). Los comandos reales están en la sección «Comandos» de `AGENTS.md`.
 - Ángel (`@angelcontres`) asumió el rol **Dev 3 (Go gRPC / Rust / Observabilidad)**.
 - Paulo (`@Soulsilver-awsd`) asumió el rol **Dev 2 (Python/RabbitMQ/Web)**: CBK-11, CBK-12, CBK-13, CBK-20 y CBK-22 como responsable; no asignarle issues donde solo figura como apoyo (R).
 - Flujo de ramas del EP-01: secuencial y apilado; tras un squash a `main`, la rama siguiente se rebasó sobre el nuevo `main` descartando el commit ya absorbido. Si se repite ese flujo, mergear con squash y rebasar la siguiente rama antes de mergearla.
