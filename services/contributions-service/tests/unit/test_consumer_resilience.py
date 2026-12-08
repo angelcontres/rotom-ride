@@ -126,6 +126,8 @@ def test_transitorio_reintenta_y_luego_procesa(setup_consumer):
 
     consumer.handle_message(body, 1, {"x-retry-count": 0}, channel)
     assert _balance(session_factory, "student-ana") == 500
+    assert publisher.retries[-1]["exchange"] == ""
+    assert publisher.retries[-1]["routing_key"] == "contributions.seat-reserved.retry.q"
     assert publisher.retries[-1]["headers"]["x-retry-count"] == 1
 
     consumer.handle_message(body, 2, {"x-retry-count": 1}, channel)
@@ -187,3 +189,27 @@ def test_fallo_de_publicacion_reintenta_sin_doble_debito(setup_consumer):
     assert channel.acked == [1, 2]
     assert _balance(session_factory, "student-ana") == 400
     assert publisher.results[-1]["status"] == "APPROVED"
+
+
+def test_reintentos_agotados_van_a_dlq(setup_consumer):
+    publisher = FakePublisher()
+    consumer, session_factory = setup_consumer(publisher)
+    body, _ = make_event_body(simulateTransientError=True)
+    channel = FakeChannel()
+
+    # Cuando attempt == max_retries (3), fuerza fallo permanente/no recuperado
+    # simulando un error transitorio agotado con max_retries=2 -> va directo a DLQ.
+    exhausted_consumer = SeatReservedConsumer(
+        session_factory,
+        consumer._settings,
+        publisher=publisher,
+        max_retries=3,
+        transient_failures=4,
+    )
+    exhausted_consumer.handle_message(body, 4, {"x-retry-count": 3}, channel)
+
+    assert channel.nacked == [(4, False)]
+    assert channel.acked == []
+    assert publisher.retries == []
+    assert publisher.results == []
+    assert _balance(session_factory, "student-ana") == 500

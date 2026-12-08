@@ -15,10 +15,7 @@ Si hay contradicción entre documentos, señálala; no la resuelvas en silencio.
 
 ## Estado actual del repo
 
-Solo hay documentación y el prototipo en docs/prototype/ (referencia visual,
-no es el backend). La implementación (tickets CBK-01–CBK-24) aún no existe:
-no asumas que hay servicios, docker-compose.yml, .proto ni comandos de build.
-Verifica que un archivo/comando existe antes de usarlo o citarlo.
+La implementación avanza por épicas sobre `docs/`: `EP-01` (infra/contratos), `EP-02` (`rides-service` Java) y `EP-03` (`contributions-service` Python) están implementados; `EP-04` (Go gRPC) y `EP-05` (ampliaciones voluntarias) siguen pendientes. Consulta `.agents/STATE.md` antes de asumir que un servicio o comando ya existe.
 
 ## Según la tarea, consulta
 
@@ -38,7 +35,7 @@ Verifica que un archivo/comando existe antes de usarlo o citarlo.
   (el servicio one-shot `rabbitmq-topology` aplica la topología al arrancar).
 - Java (`eureka-server`, `api-gateway`, `rides-service`): `mvn -f services/<servicio>/pom.xml test`
 - Go (`route-matcher-service`, por ahora solo stubs generados): `go build ./...` dentro de esa carpeta.
-- Python: pendiente (EP-03).
+- Python (`contributions-service`): `uv run --project services/contributions-service pytest -q` (o `uv run pytest -q` dentro de `services/contributions-service`).
 
 ## Al terminar un cambio
 

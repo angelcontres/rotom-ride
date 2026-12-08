@@ -108,9 +108,12 @@ class SeatReservedConsumer:
         except Exception:
             correlation_id = None
         try:
+            # Publica al exchange por defecto hacia RETRY_QUEUE (TTL 2000ms)
+            # para evitar un bucle inmediato; al vencer el TTL RabbitMQ la
+            # devuelve a carpool.events / ride.seat.reserved.
             self._publisher.publish(
-                self._settings.rabbitmq_exchange,
-                ROUTING_SEAT_RESERVED,
+                "",
+                RETRY_QUEUE,
                 body,
                 headers=retry_headers,
                 correlation_id=correlation_id,
@@ -120,9 +123,9 @@ class SeatReservedConsumer:
             channel.basic_nack(delivery_tag=delivery_tag, requeue=False)
             return
         logger.warning(
-            "Reintento %s programado para %s (correlationId=%s)",
+            "Reintento %s programado en %s (correlationId=%s)",
             attempt + 1,
-            QUEUE,
+            RETRY_QUEUE,
             correlation_id,
         )
         channel.basic_ack(delivery_tag=delivery_tag)
