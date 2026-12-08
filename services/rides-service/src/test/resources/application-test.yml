@@ -18,3 +18,7 @@ spring:
 eureka:
   client:
     enabled: false
+
+carbook:
+  outbox:
+    scheduler-enabled: false

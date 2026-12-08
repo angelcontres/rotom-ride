@@ -31,6 +31,7 @@ public class RideSagaOrchestrator {
     private final RideRequestRepository rideRequestRepository;
     private final ProximityEvaluator proximityEvaluator;
     private final ContributionQuoteClient contributionQuoteClient;
+    private final OutboxService outboxService;
     private final TransactionTemplate transactionTemplate;
 
     public RideSagaOrchestrator(
@@ -38,12 +39,14 @@ public class RideSagaOrchestrator {
             RideRequestRepository rideRequestRepository,
             ProximityEvaluator proximityEvaluator,
             ContributionQuoteClient contributionQuoteClient,
+            OutboxService outboxService,
             TransactionTemplate transactionTemplate
     ) {
         this.routeRepository = routeRepository;
         this.rideRequestRepository = rideRequestRepository;
         this.proximityEvaluator = proximityEvaluator;
         this.contributionQuoteClient = contributionQuoteClient;
+        this.outboxService = outboxService;
         this.transactionTemplate = transactionTemplate;
     }
 
@@ -85,7 +88,14 @@ public class RideSagaOrchestrator {
             entity.setDistanceMeters(evaluation.distanceMeters());
             entity.setQuotedAmountCents(quote.quotedAmountCents());
             entity.setStatus(RideRequestStatus.SEAT_RESERVED);
-            return rideRequestRepository.save(entity);
+            RideRequestEntity saved = rideRequestRepository.save(entity);
+            outboxService.enqueueSeatReserved(
+                    saved,
+                    quote.quotedAmountCents(),
+                    payload.simulateTransientError(),
+                    payload.simulatePermanentError()
+            );
+            return saved;
         });
 
         if (reserved == null) {

@@ -19,6 +19,13 @@ spring:
     enabled: true
     schemas: rides_schema
     default-schema: rides_schema
+  rabbitmq:
+    host: ${RABBITMQ_HOST:rabbitmq}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USER:carbook_mq}
+    password: ${RABBITMQ_PASSWORD:CHANGE_ME_MQ}
+    publisher-confirm-type: correlated
+    publisher-returns: true
 
 eureka:
   client:
@@ -43,3 +50,10 @@ carbook:
     contributions:
       base-url: ${CONTRIBUTIONS_BASE_URL:http://contributions-service:8000}
       timeout-ms: ${CONTRIBUTIONS_REST_TIMEOUT_MS:3000}
+  rabbitmq:
+    exchange: ${RABBITMQ_EXCHANGE:carpool.events}
+  outbox:
+    scheduler-enabled: true
+    poll-interval-ms: 1000
+    confirm-timeout-ms: 5000
+    batch-size: 50
