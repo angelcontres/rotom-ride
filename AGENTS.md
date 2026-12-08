@@ -1,0 +1,46 @@
+# CARBOOK · Rotom Ride
+
+Biblioteca de Carros Estudiantil: carpooling universitario entre pares, sin
+despachador centralizado. Saga orquestada en Java, REST a Python, gRPC a Go
+y eventos por RabbitMQ. Arquitectura y servicios: README.md.
+
+## Fuentes de verdad (en este orden)
+
+1. INDICACIONES.md — enunciado oficial, pruebas P01–P10 y rúbrica.
+2. docs/ADR/ — decisiones aceptadas (ADR-001 a ADR-006).
+3. docs/SAD/ — diseño, contratos y despliegue.
+4. docs/SRS/ — requisitos RF-*/RNF-* y plan de pruebas.
+
+Si hay contradicción entre documentos, señálala; no la resuelvas en silencio.
+
+## Estado actual del repo
+
+Solo hay documentación y el prototipo en docs/prototype/ (referencia visual,
+no es el backend). La implementación (tickets CBK-01–CBK-24) aún no existe:
+no asumas que hay servicios, docker-compose.yml, .proto ni comandos de build.
+Verifica que un archivo/comando existe antes de usarlo o citarlo.
+
+## Según la tarea, consulta
+
+| Tarea | Fuente |
+| :--- | :--- |
+| Contratos REST / gRPC / RabbitMQ y modelo de datos | docs/SAD/03-datos-y-contratos.md |
+| Saga, Outbox, idempotencia, reintentos y DLQ | docs/SAD/02-flujos-saga-y-resiliencia.md |
+| Esquemas PostgreSQL y propiedad de datos | docs/SAD/03 §3.1 y docs/ADR/ADR-004 |
+| Despliegue, puertos y variables de entorno | docs/SAD/04-despliegue-observabilidad-y-seguridad.md |
+| Pruebas P01–P10 y evidencias | docs/SRS/05-plan-de-pruebas.md |
+| Tickets, responsables y trazabilidad CBK-* | docs/planificacion/02-matriz-trazabilidad.md |
+
+## Comandos
+
+<!-- Pendiente: al crear el primer servicio, registrar aquí los comandos
+     reales de build/test/run de Java, Python y Go, y borrar este comentario. -->
+
+## Al terminar un cambio
+
+- Actualiza la documentación dueña (SRS/SAD/ADR/trazabilidad) en el mismo cambio.
+- Si el cambio toca el flujo distribuido, deja evidencia reproducible de la
+  prueba Pxx afectada (script, logs con correlationId/eventId, estado de colas/DB).
+- Trabaja por ticket CBK-*; no inventes responsables ni usuarios (RACI está
+  incompleto para Dev 2 y Dev 3).
+- Nunca subas secretos reales: solo .env.example.
