@@ -33,6 +33,16 @@ class Settings(BaseSettings):
 
     database_url: str | None = None
 
+    # RabbitMQ (consumidor CBK-12; en Compose llega por entorno)
+    rabbitmq_host: str = "localhost"
+    rabbitmq_port: int = 5672
+    rabbitmq_user: str = "carbook_mq"
+    rabbitmq_password: str = "CHANGE_ME_MQ"
+    rabbitmq_vhost: str = "/"
+    rabbitmq_exchange: str = "carpool.events"
+    consumer_enabled: bool = True
+    consumer_prefetch: int = 10
+
     create_tables: bool = True
     seed_on_startup: bool = True
 
