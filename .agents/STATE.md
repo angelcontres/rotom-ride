@@ -30,7 +30,7 @@
 > La hoja de ruta por tickets `CBK-01`–`CBK-24` y sus criterios de aceptación están en `docs/planificacion/02-matriz-trazabilidad.md`.
 
 ## Notas de continuidad para el siguiente agente
-- El repo **ya no es solo documentación**: hay código del EP-01 (Java: `eureka-server`, `api-gateway`, esqueleto de `rides-service`; Go: solo stubs generados bajo `services/route-matcher-service/gen/`; en la rama del CBK-11 está implementada la API de `contributions-service` (cotización, billeteras y semilla, con tests) pendiente de merge, y Rust aún no existe). Los comandos reales están en la sección «Comandos» de `AGENTS.md`; verifica el tooling antes de proponer otros.
+- El repo **ya no es solo documentación**: hay código del EP-01 (Java: `eureka-server`, `api-gateway`, esqueleto de `rides-service`; Go: solo stubs generados bajo `services/route-matcher-service/gen/`; en la rama del CBK-11 están implementados la API de `contributions-service` y su consumidor RabbitMQ idempotente (cotización, billeteras, semilla, débito/rechazo, reintentos y DLQ; CBK-11 a CBK-13, con tests) pendiente de merge, y Rust aún no existe). Los comandos reales están en la sección «Comandos» de `AGENTS.md`; verifica el tooling antes de proponer otros.
 - Paulo (`@Soulsilver-awsd`) asumió el rol **Dev 2 (Python/RabbitMQ/Web)**: CBK-11, CBK-12, CBK-13, CBK-20 y CBK-22 como responsable; no asignarle issues donde solo figura como apoyo (R).
 - Flujo de ramas del EP-01: secuencial y apilado; tras un squash a `main`, la rama siguiente se rebasó sobre el nuevo `main` descartando el commit ya absorbido. Si se repite ese flujo, mergear con squash y rebasar la siguiente rama antes de mergearla.
 - Mantén la consistencia entre SRS, SAD, ADR y la matriz de trazabilidad al cambiar requisitos.
