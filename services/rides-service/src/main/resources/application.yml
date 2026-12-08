@@ -4,6 +4,21 @@ server:
 spring:
   application:
     name: rides-service
+  datasource:
+    url: jdbc:postgresql://${POSTGRES_HOST:localhost}:${POSTGRES_PORT:5432}/${POSTGRES_DB:carbook}?currentSchema=rides_schema
+    username: ${RIDES_DB_USER:rides_user}
+    password: ${RIDES_DB_PASSWORD:CHANGE_ME_RIDES}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    properties:
+      hibernate:
+        default_schema: rides_schema
+  flyway:
+    enabled: true
+    schemas: rides_schema
+    default-schema: rides_schema
 
 eureka:
   client:
