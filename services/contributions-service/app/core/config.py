@@ -46,6 +46,10 @@ class Settings(BaseSettings):
     create_tables: bool = True
     seed_on_startup: bool = True
 
+    # Observabilidad (CBK-19 · OpenTelemetry + Jaeger)
+    otel_enabled: bool = False
+    otel_exporter_otlp_endpoint: str | None = None
+
     @property
     def effective_database_url(self) -> str:
         if self.database_url:
