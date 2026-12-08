@@ -33,3 +33,13 @@ management:
     web:
       exposure:
         include: health,info
+
+carbook:
+  clients:
+    route-matcher:
+      host: ${ROUTE_MATCHER_GRPC_HOST:route-matcher-service}
+      port: ${ROUTE_MATCHER_GRPC_PORT:9090}
+      deadline-ms: ${ROUTE_MATCHER_GRPC_DEADLINE_MS:2000}
+    contributions:
+      base-url: ${CONTRIBUTIONS_BASE_URL:http://contributions-service:8000}
+      timeout-ms: ${CONTRIBUTIONS_REST_TIMEOUT_MS:3000}
