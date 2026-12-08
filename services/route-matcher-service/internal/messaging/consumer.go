@@ -13,8 +13,12 @@ import (
 	"time"
 
 	"carbook/route-matcher-service/internal/storage"
+	"carbook/route-matcher-service/internal/telemetry"
 	"github.com/google/uuid"
 	amqp "github.com/rabbitmq/amqp091-go"
+	"go.opentelemetry.io/otel"
+	"go.opentelemetry.io/otel/attribute"
+	"go.opentelemetry.io/otel/codes"
 )
 
 const (
@@ -153,14 +157,26 @@ func ParseAndValidate(body []byte) (storage.RideLifecycleUpdate, error) {
 
 // HandleMessage processes a single delivery with manual ACK, bounded retries via TTL retry queue, and DLQ.
 func (c *Consumer) HandleMessage(ctx context.Context, body []byte, headers amqp.Table, ops DeliveryOps) {
+	ctx = telemetry.ExtractAMQPHeaders(ctx, headers)
+	ctx, span := otel.Tracer("route-matcher-service").Start(ctx, "consume "+QueueName)
+	defer span.End()
+
 	attempt := retryCount(headers)
 
 	update, err := ParseAndValidate(body)
 	if err != nil {
+		span.RecordError(err)
+		span.SetStatus(codes.Error, err.Error())
 		logEvent("ERROR", "", "", "INVALID_EVENT_TO_DLQ", err.Error())
 		_ = ops.Nack(false, false)
 		return
 	}
+
+	span.SetAttributes(
+		attribute.String("carbook.correlation_id", update.CorrelationID.String()),
+		attribute.String("carbook.event_id", update.EventID.String()),
+		attribute.String("carbook.event_type", update.EventType),
+	)
 
 	duplicate, err := c.repo.ProcessRideLifecycleEvent(ctx, update)
 	if err != nil {

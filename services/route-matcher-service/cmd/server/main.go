@@ -14,7 +14,9 @@ import (
 	"carbook/route-matcher-service/internal/grpcserver"
 	"carbook/route-matcher-service/internal/messaging"
 	"carbook/route-matcher-service/internal/storage"
+	"carbook/route-matcher-service/internal/telemetry"
 	"github.com/jackc/pgx/v5/pgxpool"
+	"go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/reflection"
 )
@@ -23,6 +25,17 @@ func main() {
 	cfg := config.Load()
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
 	defer stop()
+
+	shutdownTelemetry, err := telemetry.Init(ctx, "route-matcher-service")
+	if err != nil {
+		log.Printf("warning: OpenTelemetry disabled due to init error: %v", err)
+	} else {
+		defer func() {
+			shutdownCtx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+			defer cancel()
+			_ = shutdownTelemetry(shutdownCtx)
+		}()
+	}
 
 	pool, err := connectPostgresWithRetry(ctx, cfg.PostgresDSN(), 15, 2*time.Second)
 	if err != nil {
@@ -46,7 +59,7 @@ func main() {
 		log.Fatalf("failed to listen on %s: %v", addr, err)
 	}
 
-	grpcServer := grpc.NewServer()
+	grpcServer := grpc.NewServer(grpc.StatsHandler(otelgrpc.NewServerHandler()))
 	routematcherv1.RegisterRouteMatcherServiceServer(grpcServer, grpcserver.New(repo))
 	reflection.Register(grpcServer)
 

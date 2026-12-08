@@ -104,6 +104,7 @@ services:
       RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:-CHANGE_ME_MQ}
       RABBITMQ_EXCHANGE: ${RABBITMQ_EXCHANGE:-carpool.events}
       CONSUMER_ENABLED: "true"
+      OTEL_ENABLED: ${OTEL_ENABLED:-true}
       OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-http://jaeger:4317}
     ports:
       - "8000:8000"
@@ -164,7 +165,13 @@ services:
       ROUTE_MATCHER_GRPC_HOST: ${ROUTE_MATCHER_GRPC_HOST:-route-matcher-service}
       ROUTE_MATCHER_GRPC_PORT: ${ROUTE_MATCHER_GRPC_PORT:-9090}
       ROUTE_MATCHER_GRPC_DEADLINE_MS: ${ROUTE_MATCHER_GRPC_DEADLINE_MS:-2000}
+      JAVA_TOOL_OPTIONS: ${JAVA_TOOL_OPTIONS:--javaagent:/app/opentelemetry-javaagent.jar}
+      OTEL_SERVICE_NAME: rides-service
       OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-http://jaeger:4317}
+      OTEL_EXPORTER_OTLP_PROTOCOL: grpc
+      OTEL_TRACES_EXPORTER: otlp
+      OTEL_METRICS_EXPORTER: none
+      OTEL_LOGS_EXPORTER: none
     ports:
       - "8081:8081"
     networks:
@@ -183,7 +190,13 @@ services:
       EUREKA_URI: ${EUREKA_URI:-http://eureka-server:8761/eureka/}
       CONTRIBUTIONS_BASE_URL: ${CONTRIBUTIONS_BASE_URL:-http://contributions-service:8000}
       AUDIT_SERVICE_BASE_URL: ${AUDIT_SERVICE_BASE_URL:-http://audit-stream-service:8090}
+      JAVA_TOOL_OPTIONS: ${JAVA_TOOL_OPTIONS:--javaagent:/app/opentelemetry-javaagent.jar}
+      OTEL_SERVICE_NAME: api-gateway
       OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-http://jaeger:4317}
+      OTEL_EXPORTER_OTLP_PROTOCOL: grpc
+      OTEL_TRACES_EXPORTER: otlp
+      OTEL_METRICS_EXPORTER: none
+      OTEL_LOGS_EXPORTER: none
     ports:
       - "8080:8080"
     networks:

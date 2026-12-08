@@ -15,6 +15,7 @@ from fastapi.responses import JSONResponse
 
 from app.api.router import api_router
 from app.core.config import Settings, get_settings
+from app.core.telemetry import setup_telemetry
 from app.messaging.consumer import SeatReservedConsumer
 from app.models.database import get_engine, get_session_factory, init_db
 from app.services.contributions import WalletNotFoundError, seed_default_wallets
@@ -101,6 +102,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         )
 
     app.include_router(api_router, prefix="/api/v1")
+    setup_telemetry(app, settings)
     return app
 
 
