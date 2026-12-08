@@ -17,7 +17,7 @@ import java.util.concurrent.TimeUnit;
  * Synchronous gRPC client for route-matcher-service with explicit per-call deadline.
  */
 @Component
-public class RouteMatcherGrpcClient {
+public class RouteMatcherGrpcClient implements ProximityEvaluator {
 
     private static final String SERVICE_NAME = "route-matcher-service";
 

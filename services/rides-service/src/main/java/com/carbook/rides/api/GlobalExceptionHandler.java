@@ -3,6 +3,9 @@ package com.carbook.rides.api;
 import com.carbook.rides.client.DownstreamBadRequestException;
 import com.carbook.rides.client.DownstreamServiceUnavailableException;
 import com.carbook.rides.client.QuoteNotFoundException;
+import com.carbook.rides.service.DropoffOutOfRangeException;
+import com.carbook.rides.service.NoSeatsAvailableException;
+import com.carbook.rides.service.ResourceNotFoundException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -65,5 +68,26 @@ public class GlobalExceptionHandler {
     public ResponseEntity<Map<String, Object>> handleQuoteNotFound(QuoteNotFoundException ex) {
         Map<String, Object> body = Map.of("message", ex.getMessage());
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(body);
+    }
+
+    @ExceptionHandler(ResourceNotFoundException.class)
+    public ResponseEntity<Map<String, Object>> handleResourceNotFound(ResourceNotFoundException ex) {
+        Map<String, Object> body = Map.of("message", ex.getMessage());
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(body);
+    }
+
+    @ExceptionHandler(NoSeatsAvailableException.class)
+    public ResponseEntity<Map<String, Object>> handleNoSeats(NoSeatsAvailableException ex) {
+        Map<String, Object> body = Map.of("message", ex.getMessage());
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(body);
+    }
+
+    @ExceptionHandler(DropoffOutOfRangeException.class)
+    public ResponseEntity<Map<String, Object>> handleDropoffOutOfRange(DropoffOutOfRangeException ex) {
+        Map<String, Object> body = Map.of(
+                "message", ex.getMessage(),
+                "distanceMeters", ex.getDistanceMeters()
+        );
+        return ResponseEntity.status(HttpStatus.UNPROCESSABLE_ENTITY).body(body);
     }
 }
