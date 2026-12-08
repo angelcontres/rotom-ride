@@ -12,7 +12,7 @@ import org.springframework.web.client.RestClientException;
  * Synchronous REST client for contributions-service (POST /api/v1/contributions/quote).
  */
 @Component
-public class ContributionsRestClient {
+public class ContributionsRestClient implements ContributionQuoteClient {
 
     private static final String SERVICE_NAME = "contributions-service";
     private static final String QUOTE_PATH = "/api/v1/contributions/quote";
