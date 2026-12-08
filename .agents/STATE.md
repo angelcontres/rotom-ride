@@ -1,7 +1,7 @@
 # Estado Actual del Proyecto (Handoff Vivo)
 
-- **Fase actual:** Diseño/documentación. No existe código de servicios ni pipeline de build todavía.
-- **Última actualización:** 2026-12-07
+- **Fase actual:** Implementación. EP-01 (infraestructura y contratos) mergeado en `main` vía PR #25–#29 con squash secuencial (#31 docs de rol). Siguen EP-02 (Java), EP-03 (Python), EP-04 (Go).
+- **Última actualización:** 2026-12-08
 - **Fuente de verdad de alcance:** `INDICACIONES.md` (reto técnico integrador, pruebas `P01`–`P10`, rúbrica).
 
 ## Documentación lista (`docs/`)
@@ -12,19 +12,22 @@
 - **Wireframes** (`docs/wireframes/`) y **prototipo** autocontenido (`docs/prototype/index.html`).
 
 ## Estado de implementación
-- [ ] Núcleo obligatorio — **no implementado**. Stack canónico (detalle en `docs/SAD/01` §1.5 y `docs/SAD/04` §4.1):
+- [x] **EP-01 hecho:** `docker-compose.yml` + `.env.example`, PostgreSQL con 4 esquemas/roles aislados (`infra/postgres/`), topología RabbitMQ aplicada al arrancar (`infra/rabbitmq/` + servicio one-shot), `proto/route_matcher.proto` con stubs Go (versionados) y Java (vía Maven) compilando, `eureka-server` + `api-gateway` reales y `rides-service` (solo esqueleto de arranque/registro) en Eureka.
+- [ ] Núcleo obligatorio — **en curso** (servicios de negocio EP-02/EP-03/EP-04 pendientes). Stack canónico (detalle en `docs/SAD/01` §1.5 y `docs/SAD/04` §4.1):
   - `rides-service` — Java 21 · Spring Boot 3 · `:8081` · `rides_schema` / `rides_user`.
   - `contributions-service` — Python 3.12 · FastAPI · `:8000` · `contributions_schema` / `contributions_user`.
   - `route-matcher-service` — Go 1.22 · gRPC · `:9090` · `geo_schema` / `geo_user`.
   - `eureka-server` `:8761` + `api-gateway` `:8080`; `rabbitmq` `:5672`/`:15672` (exchange `carpool.events` topic + `carpool.dlx`); `postgres` `:5432` (PostgreSQL 16, 4 esquemas aislados).
   - Comunicaciones por DNS de Compose (sin IPs fijas); gRPC Java→Go con deadline `2000 ms`.
 - [ ] Ampliaciones voluntarias (Rust `audit-stream-service` `:8090`/`carbook-cli`, OpenTelemetry/Jaeger `:4317`/`:16686`, Resilience4j, `carbook-web` `:3000`) — **no implementadas**.
-- [ ] Pruebas `P01`–`P10` — **no ejecutadas** (no hay sistema en ejecución).
+- [ ] Pruebas `P01`–`P10` — **no ejecutadas** como escenarios formales (solo verificaciones parciales de infraestructura y registro en Eureka durante EP-01).
 
 > La hoja de ruta por tickets `CBK-01`–`CBK-24` y sus criterios de aceptación están en `docs/planificacion/02-matriz-trazabilidad.md`.
 
 ## Notas de continuidad para el siguiente agente
-- Este repositorio es **solo documentación** hoy. No inventes pipelines (`npm`, `go test`, `mvn`, `cargo`) que aún no existen; verifica antes de proponer comandos.
+- El repo **ya no es solo documentación**: hay código del EP-01 (Java: `eureka-server`, `api-gateway`, esqueleto de `rides-service`; Go: solo stubs generados bajo `services/route-matcher-service/gen/`; aún no existen Python ni Rust). Los comandos reales están en la sección «Comandos» de `AGENTS.md`; verifica el tooling antes de proponer otros.
+- Paulo (`@Soulsilver-awsd`) asumió el rol **Dev 2 (Python/RabbitMQ/Web)**: CBK-11, CBK-12, CBK-13, CBK-20 y CBK-22 como responsable; no asignarle issues donde solo figura como apoyo (R).
+- Flujo de ramas del EP-01: secuencial y apilado; tras un squash a `main`, la rama siguiente se rebasó sobre el nuevo `main` descartando el commit ya absorbido. Si se repite ese flujo, mergear con squash y rebasar la siguiente rama antes de mergearla.
 - Mantén la consistencia entre SRS, SAD, ADR y la matriz de trazabilidad al cambiar requisitos.
 - Al agregar un ADR, regístralo en **dos** tablas: `docs/ADR/README.md` y `docs/SAD/05-decisiones-arquitectonicas-adr.md`.
 - Actualiza este archivo al cerrar cada tarea.
