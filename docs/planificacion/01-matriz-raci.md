@@ -62,7 +62,7 @@
 | `CBK-17` | `audit-stream-service` en Rust (`tokio` + `lapin` `#` + `sqlx` `audit_schema` + `axum` SSE) | `I` | `C` | **`A/R`** |
 | `CBK-18` | `carbook-cli` en Rust (`clap` + `reqwest` + `tonic` + `lapin`) para automatizar `P01`–`P10` | `C` | `C` | **`A/R`** |
 | `CBK-19` | Instrumentación OpenTelemetry (`traceparent`) + `jaeger` en Gateway, Java, Python, Go y Rust | `R` | `R` | **`A/R`** |
-| `CBK-20` | `carbook-web` (Nginx + Leaflet + SSE) evolucionado desde el prototipo y conectado al Gateway | `C` | **`A/R`** | `C` |
+| `CBK-20` | `carbook-web` (React + TypeScript + Vite + Nginx + Leaflet + SSE, `ADR-007`) conectado al Gateway | `C` | **`A/R`** | `C` |
 
 ### EP-06 · Validación `P01`–`P10` y Entregables Finales
 

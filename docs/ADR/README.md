@@ -18,6 +18,7 @@ Este directorio sigue un formato **ADR modular** (un archivo por decisión arqui
 | **ADR-004** | Aislamiento lógico por esquemas en PostgreSQL | Aceptada | Núcleo obligatorio (`RNF-06`) | [ADR-004-aislamiento-esquemas-postgresql.md](./ADR-004-aislamiento-esquemas-postgresql.md) |
 | **ADR-005** | Incorporación de Rust (`audit-stream-service` y `carbook-cli`) | Aceptada | Ampliación voluntaria | [ADR-005-rol-rust-auditoria-y-cli.md](./ADR-005-rol-rust-auditoria-y-cli.md) |
 | **ADR-006** | OpenTelemetry + Jaeger y Resilience4j | Aceptada | Ampliación voluntaria | [ADR-006-observabilidad-jaeger-y-resilience4j.md](./ADR-006-observabilidad-jaeger-y-resilience4j.md) |
+| **ADR-007** | Uso de React + TypeScript + Vite en `carbook-web` (servido por Nginx) | Aceptada | Ampliación voluntaria (`CBK-20`) | [ADR-007-frontend-react-vite-carbook-web.md](./ADR-007-frontend-react-vite-carbook-web.md) |
 
 ---
 

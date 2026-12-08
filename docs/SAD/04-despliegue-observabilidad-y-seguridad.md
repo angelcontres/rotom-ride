@@ -71,7 +71,7 @@ flowchart TB
 | `rides-service` | `8081:8081` | `postgres`, `rabbitmq`, `eureka-server` | Orquestador Java + Outbox + Resilience4j. |
 | `audit-stream-service` *(voluntario)* | `8090:8090` | `postgres`, `rabbitmq` | Consumidor `#` y servidor SSE en Rust. |
 | `api-gateway` | `8080:8080` | `eureka-server`, `rides-service` | Punto único HTTP hacia clientes. |
-| `carbook-web` *(voluntario)* | `3000:80` | `api-gateway` | Interfaz web CARBOOK (`W01`–`W04`). |
+| `carbook-web` *(voluntario)* | `3000:80` | `api-gateway` | Interfaz web CARBOOK en React + TypeScript + Vite servida por Nginx (`W01`–`W04`, [ADR-007](../ADR/ADR-007-frontend-react-vite-carbook-web.md)). |
 
 ---
 
