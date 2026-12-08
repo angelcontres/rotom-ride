@@ -1,17 +1,27 @@
-"""Consumidor RabbitMQ de SeatReserved (CBK-12).
+"""Consumidor RabbitMQ de SeatReserved (CBK-12 y CBK-13).
 
 Recibe `SeatReserved` desde `contributions.seat-reserved.q`, aplica el
 débito/rechazo en una transacción local y publica
 `ContributionApproved`/`ContributionRejected` con Publisher Confirms.
 El ACK manual va después de confirmar el efecto persistido y la
-publicación. La idempotencia por eventId y los reintentos acotados
-llegan en CBK-13.
+publicación.
+
+Resiliencia (CBK-13):
+- Idempotencia por `eventId` (`processed_events` en la misma tx): una
+  entrega repetida devuelve el resultado ya persistido sin re-debitar.
+- Fallo transitorio (o `simulateTransientError`): se republica el
+  mismo mensaje con `x-retry-count` incrementado, hasta `max_retries`
+  reintentos; al agotarlos va a la DLQ.
+- Fallo permanente (mensaje inválido o `simulatePermanentError`):
+  NACK sin requeue → DLX → `contributions.seat-reserved.dlq`, sin
+  bloquear el resto de la cola.
 """
 
 import json
 import logging
 import threading
 import time
+import uuid
 from collections.abc import Callable
 from typing import Any
 
@@ -22,6 +32,7 @@ from app.core.config import Settings
 from app.messaging.events import SeatReservedEnvelope
 from app.messaging.publisher import RabbitPublisher
 from app.repositories.contributions import ContributionRepository
+from app.repositories.processed_events import ProcessedEventRepository
 from app.repositories.wallets import WalletRepository
 from app.services.contributions import ContributionService
 
@@ -34,17 +45,87 @@ DLX = "carpool.dlx"
 ROUTING_SEAT_RESERVED = "ride.seat.reserved"
 
 
+class TransientProcessingError(Exception):
+    def __init__(self, attempt: int) -> None:
+        super().__init__(f"Fallo transitorio (intento {attempt})")
+        self.attempt = attempt
+
+
+class PermanentProcessingError(Exception):
+    pass
+
+
 class SeatReservedConsumer:
     def __init__(
         self,
         session_factory: Callable,
         settings: Settings,
         publisher: RabbitPublisher | None = None,
+        max_retries: int = 3,
+        transient_failures: int = 2,
     ) -> None:
         self._session_factory = session_factory
         self._settings = settings
         self._publisher = publisher
+        self._max_retries = max_retries
+        self._transient_failures = transient_failures
         self._connection: pika.BlockingConnection | None = None
+
+    # -- helpers --
+    @staticmethod
+    def _retry_count(headers: dict[str, Any]) -> int:
+        try:
+            return max(int(headers.get("x-retry-count", 0) or 0), 0)
+        except (TypeError, ValueError):
+            return 0
+
+    @staticmethod
+    def _parse_event(body: bytes) -> SeatReservedEnvelope:
+        try:
+            return SeatReservedEnvelope.model_validate(json.loads(body))
+        except (ValueError, ValidationError) as exc:
+            raise PermanentProcessingError(f"Mensaje inválido: {exc}") from exc
+
+    def _republish_or_dlq(
+        self,
+        body: bytes,
+        headers: dict[str, Any],
+        attempt: int,
+        channel,
+        delivery_tag: int,
+    ) -> None:
+        """Republica con contador incrementado (y ACK del original);
+        si ya se agotaron los reintentos o la republicación falla, el
+        original va a la DLQ vía NACK sin requeue."""
+        if self._publisher is None or attempt >= self._max_retries:
+            channel.basic_nack(delivery_tag=delivery_tag, requeue=False)
+            return
+        retry_headers = {**headers, "x-retry-count": attempt + 1}
+        correlation_id = None
+        try:
+            raw = json.loads(body)
+            correlation_id = uuid.UUID(raw["correlationId"])
+        except Exception:
+            correlation_id = None
+        try:
+            self._publisher.publish(
+                self._settings.rabbitmq_exchange,
+                ROUTING_SEAT_RESERVED,
+                body,
+                headers=retry_headers,
+                correlation_id=correlation_id,
+            )
+        except Exception:
+            logger.exception("No se pudo republicar para reintento; va a DLQ")
+            channel.basic_nack(delivery_tag=delivery_tag, requeue=False)
+            return
+        logger.warning(
+            "Reintento %s programado para %s (correlationId=%s)",
+            attempt + 1,
+            QUEUE,
+            correlation_id,
+        )
+        channel.basic_ack(delivery_tag=delivery_tag)
 
     # -- procesamiento de un mensaje (testeable sin broker) --
     def handle_message(
@@ -55,37 +136,35 @@ class SeatReservedConsumer:
         channel,
     ) -> None:
         headers = headers or {}
+        attempt = self._retry_count(headers)
         traceparent = headers.get("traceparent")
-        try:
-            event = SeatReservedEnvelope.model_validate(json.loads(body))
-        except (ValueError, ValidationError) as exc:
-            logger.error(
-                "Mensaje inválido en %s; va a DLQ: %s", QUEUE, exc
-            )
-            channel.basic_nack(delivery_tag=delivery_tag, requeue=False)
-            return
-
-        if self._publisher is None:
-            raise RuntimeError("Publisher no configurado en el consumidor")
+        event: SeatReservedEnvelope | None = None
 
         try:
+            event = self._parse_event(body)
+            if event.payload.simulate_permanent_error:
+                raise PermanentProcessingError(
+                    "simulatePermanentError=true (fallo permanente simulado)"
+                )
+            if (
+                event.payload.simulate_transient_error
+                and attempt < self._transient_failures
+            ):
+                raise TransientProcessingError(attempt)
+
+            if self._publisher is None:
+                raise RuntimeError("Publisher no configurado en el consumidor")
+
             with self._session_factory() as session:
                 with session.begin():
                     service = ContributionService(
                         WalletRepository(session),
                         ContributionRepository(session),
                         session,
+                        ProcessedEventRepository(session),
                     )
                     outcome = service.process_seat_reserved(event)
-        except Exception:
-            logger.exception(
-                "Fallo procesando SeatReserved correlationId=%s",
-                event.correlation_id,
-            )
-            channel.basic_nack(delivery_tag=delivery_tag, requeue=False)
-            return
 
-        try:
             self._publisher.publish_result(
                 self._settings.rabbitmq_exchange,
                 source=event,
@@ -94,19 +173,30 @@ class SeatReservedConsumer:
                 reason=outcome.reason,
                 traceparent=traceparent or event.traceparent,
             )
-        except Exception:
-            logger.exception(
-                "Fallo publicando resultado para correlationId=%s",
-                event.correlation_id,
+        except PermanentProcessingError as exc:
+            logger.error(
+                "Mensaje no procesable en %s; va a DLQ: %s", QUEUE, exc
             )
             channel.basic_nack(delivery_tag=delivery_tag, requeue=False)
             return
+        except TransientProcessingError:
+            self._republish_or_dlq(body, headers, attempt, channel, delivery_tag)
+            return
+        except Exception:
+            logger.exception(
+                "Fallo procesando SeatReserved correlationId=%s intento=%s",
+                event.correlation_id if event else None,
+                attempt,
+            )
+            self._republish_or_dlq(body, headers, attempt, channel, delivery_tag)
+            return
 
         logger.info(
-            "SeatReserved procesado correlationId=%s eventId=%s status=%s",
+            "SeatReserved procesado correlationId=%s eventId=%s status=%s duplicate=%s",
             event.correlation_id,
             event.event_id,
             outcome.status,
+            outcome.duplicate,
         )
         channel.basic_ack(delivery_tag=delivery_tag)
 
