@@ -31,6 +31,7 @@
   - `eureka-server` `:8761` + `api-gateway` `:8080`; `rabbitmq` `:5672`/`:15672` (exchange `carpool.events` topic + `carpool.dlx`); `postgres` `:5432` (PostgreSQL 16, 4 esquemas aislados).
   - Comunicaciones por DNS de Compose (sin IPs fijas); gRPC Java→Go con deadline `2000 ms`.
 - [ ] Ampliaciones voluntarias: Rust (`audit-stream-service` `:8090` + `carbook-cli`), OpenTelemetry/Jaeger (`:4317`/`:16686`, `CBK-19`) y `Resilience4j` **implementados**; resta `carbook-web` (`:3000`, `CBK-20`).
+  - **Decisión 2026-12-08:** `carbook-web` se implementa como **SPA React + Vite** en `frontend/` (no Nginx+HTML/JS como dicen `README.md`, `docs/SAD/01` y `docs/SAD/04`). Reglas en `.agents/skills/react-frontend/` y `.agents/skills/css-architecture/`. Los docs quedan desalineados a propósito (no se editan sin autorización).
 - [ ] Pruebas `P01`–`P10` — **`P09` y `P10` ejecutadas y documentadas** (`docs/evidencias/P09-P10-grpc-go.md`); restan evidencias formales de `P01`–`P08` (`CBK-21`, `CBK-22`).
 
 > La hoja de ruta por tickets `CBK-01`–`CBK-24` y sus criterios de aceptación están en `docs/planificacion/02-matriz-trazabilidad.md`.

@@ -28,6 +28,8 @@ La implementación avanza por épicas sobre `docs/`: `EP-01` (infra/contratos), 
 | Pruebas P01–P10 y evidencias | docs/SRS/05-plan-de-pruebas.md |
 | Tickets, responsables y trazabilidad CBK-* | docs/planificacion/02-matriz-trazabilidad.md |
 | Validación de entrada (REST `422`, gRPC `InvalidArgument`, evento inválido→DLQ) | .agents/skills/data-validation/SKILL.md |
+| Frontend React SPA (`carbook-web`): arquitectura, API, mapas, diseño | .agents/skills/react-frontend/SKILL.md + docs/wireframes/WIREFRAMES.md |
+| Estilos: tokens, CSS Modules, Leaflet override | .agents/skills/css-architecture/SKILL.md |
 
 ## Comandos
 
@@ -48,9 +50,29 @@ La implementación avanza por épicas sobre `docs/`: `EP-01` (infra/contratos), 
 - Nunca subas secretos reales: solo .env.example.
 - Actualiza `.agents/STATE.md` (handoff vivo) con lo hecho, lo pendiente y las decisiones nuevas.
 
+## Frontend (`carbook-web`) — React SPA
+
+El frontend de CARBOOK se implementa como **SPA React + Vite** en `frontend/`,
+servida en `:3000` y conectada **solo** al `api-gateway` (`:8080`).
+
+- Arquitectura feature-based y sistema de diseño: `.agents/skills/react-frontend/SKILL.md`.
+- Tokens/CSS Modules y overrides de Leaflet: `.agents/skills/css-architecture/SKILL.md`.
+- Fuente de verdad visual: `docs/wireframes/WIREFRAMES.md` (`W01`–`W04`) y el
+  prototipo `docs/prototype/index.html`; de ahí salen las tokens, no se inventan.
+- Contratos consumidos: `docs/SAD/03` (REST `/api/v1/*`), SSE de auditoría
+  (`ADR-002`) y estados de la Saga (`docs/SAD/02`).
+
+> **Contradicción abierta (no corregir en `docs/`):** `README.md`, `docs/SAD/01`,
+> `docs/SAD/04` y la matriz de trazabilidad describen `carbook-web` como
+> **Nginx + HTML/JS**; el equipo decidió implementarlo en **React + Vite**. Las
+> reglas agénticas siguen esta decisión; `docs/` queda pendiente de actualizar
+> cuando se autorice.
+
 ## Configuración de agentes (`.agents/`)
 
 - `.agents/STATE.md` — handoff vivo entre sesiones: léelo al iniciar y actualízalo al cerrar una tarea.
 - `.agents/skills/data-validation/SKILL.md` — doble validación (REST `422`, gRPC `InvalidArgument`, evento inválido→DLQ) gobernada por `docs/SAD/03`; incluye validación de coordenadas para `route-matcher-service`.
+- `.agents/skills/react-frontend/SKILL.md` — frontend React SPA: feature-based, `httpClient`, Leaflet/CartoDB Dark, consumo del Gateway (`:8080`) y SSE de auditoría.
+- `.agents/skills/css-architecture/SKILL.md` — tokens del prototipo + CSS Modules por componente (sin CSS monolítico).
 - `.opencode/opencode.json` — carga `AGENTS.md` + `.agents/STATE.md` como instrucciones (OpenCode lee config de proyecto desde `.opencode/` o la raíz).
 - `.agents/GEMINI.md` y `.agents/.windsurfrules.md` — directivas equivalentes para Gemini y Windsurf; apuntan a este `AGENTS.md` y a `STATE.md`.
