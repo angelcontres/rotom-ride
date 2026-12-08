@@ -15,7 +15,7 @@ Si hay contradicción entre documentos, señálala; no la resuelvas en silencio.
 
 ## Estado actual del repo
 
-La implementación avanza por épicas sobre `docs/`: `EP-01` (infra/contratos), `EP-02` (`rides-service` Java) y `EP-03` (`contributions-service` Python) están implementados; `EP-04` (Go gRPC) y `EP-05` (ampliaciones voluntarias) siguen pendientes. Consulta `.agents/STATE.md` antes de asumir que un servicio o comando ya existe.
+La implementación avanza por épicas sobre `docs/`: `EP-01` (infra/contratos), `EP-02` (`rides-service` Java), `EP-03` (`contributions-service` Python) y `EP-04` (`route-matcher-service` Go) están implementados; `EP-05` (ampliaciones voluntarias: Rust/Jaeger/`carbook-web`) y `EP-06` (evidencias `P01`–`P10` y entrega) siguen pendientes. Consulta `.agents/STATE.md` antes de asumir que un servicio o comando ya existe.
 
 ## Según la tarea, consulta
 
@@ -34,7 +34,7 @@ La implementación avanza por épicas sobre `docs/`: `EP-01` (infra/contratos), 
 - Infra: `docker compose --env-file .env.example up -d --wait postgres rabbitmq`
   (el servicio one-shot `rabbitmq-topology` aplica la topología al arrancar).
 - Java (`eureka-server`, `api-gateway`, `rides-service`): `mvn -f services/<servicio>/pom.xml test`
-- Go (`route-matcher-service`, por ahora solo stubs generados): `go build ./...` dentro de esa carpeta.
+- Go (`route-matcher-service`): `go test -v ./...` y `go build ./...` dentro de `services/route-matcher-service`.
 - Python (`contributions-service`): `uv run --project services/contributions-service pytest -q` (o `uv run pytest -q` dentro de `services/contributions-service`).
 
 ## Al terminar un cambio

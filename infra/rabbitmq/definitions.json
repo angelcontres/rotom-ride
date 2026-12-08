@@ -174,6 +174,14 @@
       "source": "carpool.events",
       "vhost": "/",
       "destination_type": "queue",
+      "destination": "geo.ride-lifecycle.q",
+      "routing_key": "geo.ride-lifecycle.retry.q",
+      "arguments": {}
+    },
+    {
+      "source": "carpool.events",
+      "vhost": "/",
+      "destination_type": "queue",
       "destination": "audit.all-events.q",
       "routing_key": "#",
       "arguments": {}
