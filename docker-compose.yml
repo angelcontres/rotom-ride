@@ -54,6 +54,24 @@ services:
     networks:
       - carbook-net
 
+  # CBK-03 · One-shot: declara exchanges/colas/bindings (definitions.json)
+  # vía la Management API y termina. Idempotente.
+  rabbitmq-topology:
+    image: python:3.12-alpine
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    environment:
+      RABBITMQ_API_URL: http://rabbitmq:15672/api
+      RABBITMQ_USER: ${RABBITMQ_USER:-carbook_mq}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:-CHANGE_ME_MQ}
+      RABBITMQ_DEFINITIONS: /infra/rabbitmq/definitions.json
+    volumes:
+      - ./infra/rabbitmq:/infra/rabbitmq:ro
+    command: ["python3", "/infra/rabbitmq/apply_topology.py"]
+    networks:
+      - carbook-net
+
   # --- Servicios de negocio (perfil app; Dockerfile en tickets posteriores) ---
 
   eureka-server:
