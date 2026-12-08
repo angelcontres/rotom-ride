@@ -1,0 +1,214 @@
+{
+  "rabbit_version": "3.13.7",
+  "users": [],
+  "vhosts": [
+    { "name": "/" }
+  ],
+  "permissions": [],
+  "parameters": [],
+  "global_parameters": [],
+  "policies": [],
+  "exchanges": [
+    {
+      "name": "carpool.events",
+      "vhost": "/",
+      "type": "topic",
+      "durable": true,
+      "auto_delete": false,
+      "internal": false,
+      "arguments": {}
+    },
+    {
+      "name": "carpool.dlx",
+      "vhost": "/",
+      "type": "direct",
+      "durable": true,
+      "auto_delete": false,
+      "internal": false,
+      "arguments": {}
+    }
+  ],
+  "queues": [
+    {
+      "name": "contributions.seat-reserved.q",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-dead-letter-exchange": "carpool.dlx",
+        "x-dead-letter-routing-key": "contributions.seat-reserved.dlq"
+      }
+    },
+    {
+      "name": "contributions.seat-reserved.retry.q",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-message-ttl": 2000,
+        "x-dead-letter-exchange": "carpool.events",
+        "x-dead-letter-routing-key": "ride.seat.reserved"
+      }
+    },
+    {
+      "name": "contributions.seat-reserved.dlq",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {}
+    },
+    {
+      "name": "rides.contribution-results.q",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-dead-letter-exchange": "carpool.dlx",
+        "x-dead-letter-routing-key": "rides.contribution-results.dlq"
+      }
+    },
+    {
+      "name": "rides.contribution-results.retry.q",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-message-ttl": 2000,
+        "x-dead-letter-exchange": "carpool.events"
+      }
+    },
+    {
+      "name": "rides.contribution-results.dlq",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {}
+    },
+    {
+      "name": "geo.ride-lifecycle.q",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-dead-letter-exchange": "carpool.dlx",
+        "x-dead-letter-routing-key": "geo.ride-lifecycle.dlq"
+      }
+    },
+    {
+      "name": "geo.ride-lifecycle.retry.q",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-message-ttl": 2000,
+        "x-dead-letter-exchange": "carpool.events"
+      }
+    },
+    {
+      "name": "geo.ride-lifecycle.dlq",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {}
+    },
+    {
+      "name": "audit.all-events.q",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-dead-letter-exchange": "carpool.dlx",
+        "x-dead-letter-routing-key": "audit.all-events.dlq"
+      }
+    },
+    {
+      "name": "audit.all-events.dlq",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {}
+    }
+  ],
+  "bindings": [
+    {
+      "source": "carpool.events",
+      "vhost": "/",
+      "destination_type": "queue",
+      "destination": "contributions.seat-reserved.q",
+      "routing_key": "ride.seat.reserved",
+      "arguments": {}
+    },
+    {
+      "source": "carpool.events",
+      "vhost": "/",
+      "destination_type": "queue",
+      "destination": "rides.contribution-results.q",
+      "routing_key": "contribution.approved",
+      "arguments": {}
+    },
+    {
+      "source": "carpool.events",
+      "vhost": "/",
+      "destination_type": "queue",
+      "destination": "rides.contribution-results.q",
+      "routing_key": "contribution.rejected",
+      "arguments": {}
+    },
+    {
+      "source": "carpool.events",
+      "vhost": "/",
+      "destination_type": "queue",
+      "destination": "geo.ride-lifecycle.q",
+      "routing_key": "ride.confirmed",
+      "arguments": {}
+    },
+    {
+      "source": "carpool.events",
+      "vhost": "/",
+      "destination_type": "queue",
+      "destination": "geo.ride-lifecycle.q",
+      "routing_key": "ride.cancelled",
+      "arguments": {}
+    },
+    {
+      "source": "carpool.events",
+      "vhost": "/",
+      "destination_type": "queue",
+      "destination": "audit.all-events.q",
+      "routing_key": "#",
+      "arguments": {}
+    },
+    {
+      "source": "carpool.dlx",
+      "vhost": "/",
+      "destination_type": "queue",
+      "destination": "contributions.seat-reserved.dlq",
+      "routing_key": "contributions.seat-reserved.dlq",
+      "arguments": {}
+    },
+    {
+      "source": "carpool.dlx",
+      "vhost": "/",
+      "destination_type": "queue",
+      "destination": "rides.contribution-results.dlq",
+      "routing_key": "rides.contribution-results.dlq",
+      "arguments": {}
+    },
+    {
+      "source": "carpool.dlx",
+      "vhost": "/",
+      "destination_type": "queue",
+      "destination": "geo.ride-lifecycle.dlq",
+      "routing_key": "geo.ride-lifecycle.dlq",
+      "arguments": {}
+    },
+    {
+      "source": "carpool.dlx",
+      "vhost": "/",
+      "destination_type": "queue",
+      "destination": "audit.all-events.dlq",
+      "routing_key": "audit.all-events.dlq",
+      "arguments": {}
+    }
+  ]
+}
