@@ -1,5 +1,6 @@
 package com.carbook.rides.client;
 
+import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
@@ -35,6 +36,8 @@ public class ContributionsRestClient implements ContributionQuoteClient {
         this.restClient = restClient;
     }
 
+    @Override
+    @CircuitBreaker(name = "contributionsQuoteRest")
     public ContributionQuoteResponse requestQuote(
             String correlationId,
             String passengerId,
