@@ -1,0 +1,83 @@
+.microbar {
+  height: var(--microbar-h);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 20px;
+  border-bottom: 1px solid var(--line);
+  background: rgba(11, 12, 14, 0.72);
+  position: sticky;
+  top: 0;
+  z-index: 900;
+}
+
+.brand {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  min-width: 0;
+}
+
+.brandName {
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  font-size: 15px;
+}
+
+.brandSub {
+  color: var(--ink-faint);
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.microRight {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.walletChip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  background: var(--card);
+  color: var(--ink-dim);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-size: 12px;
+  cursor: pointer;
+  transition: background 0.15s var(--ease), color 0.15s var(--ease);
+}
+
+.walletChip:hover {
+  background: var(--card-hover);
+  color: var(--ink);
+}
+
+.walletChipActive {
+  background: var(--bone);
+  color: var(--ink-on-bone);
+  border-color: transparent;
+}
+
+.walletAmount {
+  font-family: var(--f-mono);
+}
+
+.clock {
+  font-family: var(--f-mono);
+  color: var(--ink-dim);
+  font-size: 13px;
+  min-width: 44px;
+  text-align: right;
+}
+
+@media (max-width: 560px) {
+  .brandSub {
+    display: none;
+  }
+}

@@ -1,0 +1,20 @@
+.bar {
+  display: flex;
+  gap: 3px;
+  align-items: center;
+}
+
+.segment {
+  width: 14px;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--line);
+}
+
+.segmentFilled {
+  background: var(--accent-green);
+}
+
+.segmentFull {
+  background: var(--accent-red);
+}

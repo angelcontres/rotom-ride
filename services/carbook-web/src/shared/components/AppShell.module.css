@@ -1,0 +1,64 @@
+.shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.main {
+  flex: 1;
+  width: 100%;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 20px 20px calc(var(--dock-h) + 28px);
+}
+
+.dock {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--dock-h);
+  background: rgba(11, 12, 14, 0.92);
+  border-top: 1px solid var(--line);
+  display: flex;
+  justify-content: center;
+  z-index: 900;
+}
+
+.dockInner {
+  display: flex;
+  gap: 4px;
+  padding: 6px 12px;
+}
+
+.dockItem {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 84px;
+  padding: 4px 14px;
+  background: transparent;
+  border: 0;
+  border-radius: 10px;
+  color: var(--ink-dim);
+  font-size: 11px;
+  cursor: pointer;
+  transition: color 0.15s var(--ease);
+}
+
+.dockItem:hover {
+  color: var(--ink);
+}
+
+.dockItemActive {
+  color: var(--accent-red);
+}
+
+@media (max-width: 560px) {
+  .dockItem {
+    min-width: 64px;
+    padding: 4px 8px;
+  }
+}

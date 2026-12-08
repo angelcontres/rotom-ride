@@ -1,0 +1,60 @@
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.cardInRange {
+  border-color: rgba(74, 222, 128, 0.45);
+}
+
+.cardTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.cardTitle {
+  font-weight: 500;
+  font-size: 14px;
+}
+
+.distChip {
+  font-family: var(--f-mono);
+  font-size: 12px;
+  border-radius: 999px;
+  padding: 3px 10px;
+  border: 1px solid var(--line-ctrl);
+  color: var(--ink-dim);
+  white-space: nowrap;
+}
+
+.distOk {
+  color: var(--ink-on-bone);
+  background: var(--accent-green);
+  border-color: transparent;
+}
+
+.cardMeta {
+  color: var(--ink-faint);
+  font-size: 12.5px;
+}
+
+.cardActions {
+  margin-top: 6px;
+}
+
+.ghostBtn {
+  background: transparent;
+  color: var(--ink);
+  border: 1px solid var(--line-ctrl);
+  border-radius: 999px;
+  padding: 7px 16px;
+  font-size: 12.5px;
+  cursor: pointer;
+}

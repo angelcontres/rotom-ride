@@ -1,0 +1,31 @@
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.field label {
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-dim);
+}
+
+.input {
+  background: var(--card-hover);
+  border: 1px solid var(--line-ctrl);
+  border-radius: 8px;
+  color: var(--ink);
+  padding: 9px 12px;
+  font-size: 13.5px;
+  width: 100%;
+}
+
+.inputInvalid {
+  border-color: var(--accent-red);
+}
+
+.fieldError {
+  color: var(--accent-red);
+  font-size: 12px;
+}

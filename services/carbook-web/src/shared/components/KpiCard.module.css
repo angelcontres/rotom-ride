@@ -1,0 +1,39 @@
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ink-dim);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.value {
+  color: var(--ink);
+  font-family: var(--f-mono);
+  font-size: 26px;
+  font-weight: 500;
+  line-height: 1.15;
+}
+
+.unit {
+  color: var(--ink-faint);
+  font-size: 13px;
+  margin-left: 4px;
+}
+
+.foot {
+  color: var(--ink-faint);
+  font-size: 12px;
+}

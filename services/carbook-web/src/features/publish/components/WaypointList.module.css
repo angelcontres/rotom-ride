@@ -1,0 +1,59 @@
+.sectionLabel {
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-dim);
+}
+
+.pointsList {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.pointRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pointBadge {
+  font-family: var(--f-mono);
+  font-size: 11px;
+  min-width: 86px;
+  color: var(--ink-dim);
+}
+
+.pointName {
+  flex: 1;
+  background: var(--card-hover);
+  border: 1px solid var(--line-ctrl);
+  border-radius: 6px;
+  color: var(--ink);
+  padding: 6px 9px;
+  font-size: 12.5px;
+  min-width: 0;
+}
+
+.removeBtn {
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--ink-dim);
+  border-radius: 6px;
+  padding: 5px 9px;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.derived {
+  color: var(--ink-faint);
+  font-family: var(--f-mono);
+  font-size: 12px;
+  margin: 6px 0 0;
+}
+
+.fieldError {
+  color: var(--accent-red);
+  font-size: 12px;
+}
