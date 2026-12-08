@@ -80,6 +80,6 @@
 | Integrante | Tickets como `A` / `A/R` | Tickets como `R` adicional | Épicas principales |
 | :--- | :---: | :---: | :--- |
 | **Dev 1 · Java / Saga / Gateway** | **10** (`CBK-01, 02, 05, 06, 07, 08, 09, 10, 21`) + `A` en `CBK-24` | **2** (`CBK-19, 23`) | `EP-01`, `EP-02`, `EP-06` |
-| **Dev 2 · Python / RabbitMQ / Web** | **6** (`CBK-03, 11, 12, 13, 20, 22`) | **3** (`CBK-19, 21, 24`) | `EP-01`, `EP-03`, `EP-05`, `EP-06` |
+| **Paulo (`@Soulsilver-awsd`) · Dev 2 · Python / RabbitMQ / Web** | **6** (`CBK-03, 11, 12, 13, 20, 22`) | **3** (`CBK-19, 21, 24`) | `EP-01`, `EP-03`, `EP-05`, `EP-06` |
 | **Dev 3 · Go gRPC / Rust / Observabilidad** | **8** (`CBK-04, 14, 15, 16, 17, 18, 19, 23`) | **2** (`CBK-22, 24`) | `EP-01`, `EP-04`, `EP-05`, `EP-06` |
 | **Total** | **24 tickets (`100%` cobertura con 1 único `A` por fila)** | — | `EP-01`–`EP-06` |
