@@ -1,0 +1,20 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:carbook;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;INIT=CREATE SCHEMA IF NOT EXISTS rides_schema
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: ""
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        default_schema: rides_schema
+  flyway:
+    enabled: true
+    schemas: rides_schema
+    default-schema: rides_schema
+
+eureka:
+  client:
+    enabled: false
