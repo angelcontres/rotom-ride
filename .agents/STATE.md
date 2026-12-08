@@ -1,6 +1,6 @@
 # Estado Actual del Proyecto (Handoff Vivo)
 
-- **Fase actual:** Implementación. EP-01 mergeado en `main`. En progreso EP-02 (`CBK-06` implementado en rama `feat/cbk-06-rides-routes-crud`). Siguen `CBK-07`–`CBK-10` (Java), EP-03 (Python), EP-04 (Go).
+- **Fase actual:** Implementación. EP-01 mergeado en `main`. En progreso EP-02 (`CBK-06` en PR #33; `CBK-07` implementado en rama `feat/cbk-07-grpc-rest-clients`). Siguen `CBK-08`–`CBK-10` (Java), EP-03 (Python), EP-04 (Go).
 - **Última actualización:** 2026-12-08
 - **Fuente de verdad de alcance:** `INDICACIONES.md` (reto técnico integrador, pruebas `P01`–`P10`, rúbrica).
 
@@ -14,7 +14,8 @@
 ## Estado de implementación
 - [x] **EP-01 hecho:** `docker-compose.yml` + `.env.example`, PostgreSQL con 4 esquemas/roles aislados (`infra/postgres/`), topología RabbitMQ aplicada al arrancar (`infra/rabbitmq/` + servicio one-shot), `proto/route_matcher.proto` con stubs Go (versionados) y Java (vía Maven) compilando, `eureka-server` + `api-gateway` reales y `rides-service` (solo esqueleto de arranque/registro) en Eureka.
 - [x] **`CBK-06` (`rides-service`):** migración Flyway `V1__init_rides_schema.sql` (`rides_schema.routes` con `waypoints` JSONB y `rides_schema.ride_requests`), entidades JPA, repositorios, validación `422` y endpoints `POST /api/v1/routes` y `GET /api/v1/routes` (en rama `feat/cbk-06-rides-routes-crud`).
-- [ ] Núcleo obligatorio — **en curso** (restan `CBK-07`–`CBK-10` en Java y EP-03/EP-04). Stack canónico (detalle en `docs/SAD/01` §1.5 y `docs/SAD/04` §4.1):
+- [x] **`CBK-07` (`rides-service`):** cliente gRPC `RouteMatcherGrpcClient` (`route-matcher-service:9090`, deadline `2000 ms`, mapeo `DEADLINE_EXCEEDED`/`UNAVAILABLE` → `503`) y cliente REST `ContributionsRestClient` (`POST /api/v1/contributions/quote` propagando `correlationId`) en rama `feat/cbk-07-grpc-rest-clients`.
+- [ ] Núcleo obligatorio — **en curso** (restan `CBK-08`–`CBK-10` en Java y EP-03/EP-04). Stack canónico (detalle en `docs/SAD/01` §1.5 y `docs/SAD/04` §4.1):
   - `rides-service` — Java 21 · Spring Boot 3 · `:8081` · `rides_schema` / `rides_user`.
   - `contributions-service` — Python 3.12 · FastAPI · `:8000` · `contributions_schema` / `contributions_user`.
   - `route-matcher-service` — Go 1.22 · gRPC · `:9090` · `geo_schema` / `geo_user`.
