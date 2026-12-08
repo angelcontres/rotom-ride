@@ -88,8 +88,8 @@ async fn create_sample_route(client: &Client, gateway: &str) -> Result<Uuid, Str
         "originName": "Campus Central",
         "destinationName": "Parque La Carolina",
         "waypoints": [
-            { "lat": -0.198, "lng": -78.498 },
-            { "lat": -0.180653, "lng": -78.484863 }
+            { "name": "Av. Patria", "lat": -0.198, "lng": -78.498 },
+            { "name": "Parque La Carolina", "lat": -0.180653, "lng": -78.484863 }
         ],
         "endLat": -0.180653,
         "endLng": -78.484863,
