@@ -1,6 +1,6 @@
 # Estado Actual del Proyecto (Handoff Vivo)
 
-- **Fase actual:** Implementación. `EP-01`, `EP-02` (Java) y `EP-03` (Python) mergeados en `main`. `EP-04` (`route-matcher-service` Go, `CBK-14`–`CBK-16`) implementado en rama `feat/ep04-route-matcher-service`. Siguen `EP-05` (ampliaciones voluntarias) y `EP-06` (`P01`–`P10` y entrega).
+- **Fase actual:** Validación `EP-06` y cierre de `EP-05`. `EP-01`–`EP-04` mergeados en `main`. `CBK-17`/`CBK-18` (Rust) en `PR #42`, `CBK-19` (Jaeger) en `PR #43`, y `CBK-23` (`P09`–`P10` ejecutadas en vivo) en rama `feat/cbk-23-evidencias-p09-p10`. Siguen `CBK-20` (`carbook-web`), `CBK-21`/`CBK-22` (`P01`–`P08`) y `CBK-24` (entrega PDF/video).
 - **Última actualización:** 2026-12-08
 - **Fuente de verdad de alcance:** `INDICACIONES.md` (reto técnico integrador, pruebas `P01`–`P10`, rúbrica).
 
@@ -20,7 +20,8 @@
 - [x] **`CBK-10` (`rides-service`):** migración `V3__add_processed_events.sql`, consumidor manual-ACK `ContributionResultsListener` (`rides.contribution-results.q`), `ContributionResultHandler` (`CONFIRMED` + `RideConfirmed` / compensación `available_seats + 1` + `CANCELLED_COMPENSATED` + `RideCancelled` + deduplicación `P04`), y `Resilience4j` (`routeMatcherGrpc`, `contributionsQuoteRest`) en rama `feat/cbk-10-consumer-compensation-resilience`.
 - [x] **EP-02 hecho (`rides-service`, Java):** `CBK-06`–`CBK-10` mergeados en `main` (rutas/cupos, cliente gRPC `2000ms`, cliente REST Python, Orquestador Saga, Transactional Outbox + Publisher Confirms, consumidor `rides.contribution-results.q`, compensación real `available_seats + 1` y Resilience4j).
 - [x] **EP-03 hecho (`contributions-service`, Python):** `CBK-11`–`CBK-13` mergeados en `main` (`POST /api/v1/contributions/quote`, `GET /api/v1/wallets/{studentId}`, semilla `student-ana`/`student-luis`, consumidor manual-ACK `contributions.seat-reserved.q`, Publisher Confirms, idempotencia en `processed_events`, reintentos acotados vía `contributions.seat-reserved.retry.q` con TTL 2000ms y DLQ `contributions.seat-reserved.dlq`).
-- [x] **EP-04 hecho (`route-matcher-service`, Go):** `CBK-14`–`CBK-16` implementados en rama `feat/ep04-route-matcher-service` (servidor gRPC `EvaluateDropoffProximity` con Haversine, validación `InvalidArgument`, persistencia `geo_schema.proximity_evaluations`, consumidor RabbitMQ `geo.ride-lifecycle.q` para `RideConfirmed`/`RideCancelled`, `confirmed_dropoffs`, idempotencia en `processed_events`, ACK manual, reintentos vía `geo.ride-lifecycle.retry.q` y DLQ `geo.ride-lifecycle.dlq`, `Dockerfile` multi-stage y pruebas unitarias).
+- [x] **EP-04 hecho (`route-matcher-service`, Go):** `CBK-14`–`CBK-16` mergeados en `main`.
+- [x] **`CBK-23` hecho (`P09` y `P10` en vivo):** `scripts/verify-p09-p10.ps1`, `scripts/verify-p09-p10.sh` y evidencias reales en `docs/evidencias/P09-P10-grpc-go.md` (`grpcurl`, `202`/`CONFIRMED`, `422` fuera de rango, caída Go `503`/`FAILED_VALIDATION` con cupo intacto y recuperación; además fijados fines de línea LF en `*.sh` vía `.gitattributes` para Windows/Docker).
 - [ ] Núcleo obligatorio — **listo en código** (`EP-01`–`EP-04` implementados; falta integración/evidencias `P01`–`P10`). Stack canónico (detalle en `docs/SAD/01` §1.5 y `docs/SAD/04` §4.1):
   - `rides-service` — Java 21 · Spring Boot 3 · `:8081` · `rides_schema` / `rides_user`.
   - `contributions-service` — Python 3.12 · FastAPI · `:8000` · `contributions_schema` / `contributions_user`.
@@ -28,7 +29,7 @@
   - `eureka-server` `:8761` + `api-gateway` `:8080`; `rabbitmq` `:5672`/`:15672` (exchange `carpool.events` topic + `carpool.dlx`); `postgres` `:5432` (PostgreSQL 16, 4 esquemas aislados).
   - Comunicaciones por DNS de Compose (sin IPs fijas); gRPC Java→Go con deadline `2000 ms`.
 - [ ] Ampliaciones voluntarias (Rust `audit-stream-service` `:8090`/`carbook-cli`, OpenTelemetry/Jaeger `:4317`/`:16686`, Resilience4j, `carbook-web` `:3000`) — **no implementadas**.
-- [ ] Pruebas `P01`–`P10` — **no ejecutadas** como escenarios formales (solo verificaciones parciales de infraestructura y registro en Eureka durante EP-01).
+- [ ] Pruebas `P01`–`P10` — **`P09` y `P10` ejecutadas y documentadas** (`docs/evidencias/P09-P10-grpc-go.md`); restan evidencias formales de `P01`–`P08` (`CBK-21`, `CBK-22`).
 
 > La hoja de ruta por tickets `CBK-01`–`CBK-24` y sus criterios de aceptación están en `docs/planificacion/02-matriz-trazabilidad.md`.
 
