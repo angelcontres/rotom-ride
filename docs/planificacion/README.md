@@ -24,7 +24,7 @@
 | :------------------------------------------ | :------------------------------ | :----------------- | :------------------------------------------------------------------------------------------- | :--------------------------------------------------------------- |
 | **Dev 1 · Java / Saga / Gateway**           | _Carlos Fernando Patiño García_ | `@carlosfernandev` | `feat/rides-service`, `api-gateway`, `eureka-server`, Outbox, Saga y compensación            | `0:00–1:00` y `1:00–3:00` (Arquitectura + Java/Outbox/Saga)      |
 | **Dev 2 · Python / RabbitMQ / Web**         | Paulo                            | `@Soulsilver-awsd`  | `feat/contributions-service`, topología RabbitMQ, DLQ/reintentos y `carbook-web`             | `3:00–5:00` (Python REST + RabbitMQ + Recuperación/DLQ)          |
-| **Dev 3 · Go gRPC / Rust / Observabilidad** | _Por completar_                 | `@dev3-github`     | `feat/route-matcher-service`, `.proto`, `audit-stream-service` (Rust), `carbook-cli`, Jaeger | `5:00–8:00` (Go gRPC + Fallo `P10` + Rust/Jaeger + Conclusiones) |
+| **Dev 3 · Go gRPC / Rust / Observabilidad** | _Ángel Alejandro Villón Panimboza_ | `@angelcontres`    | `feat/route-matcher-service`, `.proto`, `audit-stream-service` (Rust), `carbook-cli`, Jaeger | `5:00–8:00` (Go gRPC + Fallo `P10` + Rust/Jaeger + Conclusiones) |
 
 ---
 
