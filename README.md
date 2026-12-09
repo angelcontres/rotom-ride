@@ -236,26 +236,30 @@ cargo run --manifest-path tools/carbook-cli/Cargo.toml -- run-compensation
 
 | Prueba | Escenario obligatorio (`INDICACIONES.md §05`) | Estado | Evidencia / Script en el repo |
 | :--- | :--- | :--- | :--- |
-| **`P01`** | Flujo distribuido exitoso (REST + Saga + RabbitMQ + Go) | Pendiente de evidencia formal (`CBK-21`) | Código operativo; `carbook-cli run-happy-path` |
-| **`P02`** | Consumidor fuera de servicio (mensajes `Ready` en cola) | Pendiente de evidencia formal (`CBK-22`) | Topología en [definitions.json](./infra/rabbitmq/definitions.json) |
-| **`P03`** | Recuperación del consumidor y consistencia eventual | Pendiente de evidencia formal (`CBK-22`) | — |
-| **`P04`** | Entrega duplicada (mismo `eventId`, sin doble efecto) | Pendiente de evidencia formal (`CBK-22`) | Tablas `processed_events` en Java/Python/Go |
-| **`P05`** | Error transitorio durante el consumo (reintentos limitados) | Pendiente de evidencia formal (`CBK-22`) | Colas `*.retry.q` con TTL `2000 ms` |
-| **`P06`** | Mensaje no procesable enviado a DLQ sin bloquear el flujo | Pendiente de evidencia formal (`CBK-22`) | Colas `*.dlq` vía `carpool.dlx` |
-| **`P07`** | Saga con fallo y compensación real persistente (`available_seats + 1`) | Pendiente de evidencia formal (`CBK-21`) | Código operativo; `carbook-cli run-compensation` |
-| **`P08`** | Caída de RabbitMQ y recuperación vía Transactional Outbox | Pendiente de evidencia formal (`CBK-21`) | `OutboxService` + `OutboxDispatcher` en Java |
+| **`P01`** | Flujo distribuido exitoso (REST + Saga + RabbitMQ + Go) | **Ejecutada y documentada** (`CBK-21`) | [docs/evidencias/P01-P07-P08-saga-outbox.md](./docs/evidencias/P01-P07-P08-saga-outbox.md) · [verify-p01-p07-p08.sh](./scripts/verify-p01-p07-p08.sh) |
+| **`P02`** | Consumidor fuera de servicio (mensajes `Ready` en cola) | **Ejecutada y documentada** (`CBK-22`) | [docs/evidencias/P02-P06-rabbitmq-resiliencia.md](./docs/evidencias/P02-P06-rabbitmq-resiliencia.md) · [verify-p02-p06.sh](./scripts/verify-p02-p06.sh) |
+| **`P03`** | Recuperación del consumidor y consistencia eventual | **Ejecutada y documentada** (`CBK-22`) | [docs/evidencias/P02-P06-rabbitmq-resiliencia.md](./docs/evidencias/P02-P06-rabbitmq-resiliencia.md) · [verify-p02-p06.sh](./scripts/verify-p02-p06.sh) |
+| **`P04`** | Entrega duplicada (mismo `eventId`, sin doble efecto) | **Ejecutada y documentada** (`CBK-22`) | [docs/evidencias/P02-P06-rabbitmq-resiliencia.md](./docs/evidencias/P02-P06-rabbitmq-resiliencia.md) · `processed_events` |
+| **`P05`** | Error transitorio durante el consumo (reintentos limitados) | **Ejecutada y documentada** (`CBK-22`) | [docs/evidencias/P02-P06-rabbitmq-resiliencia.md](./docs/evidencias/P02-P06-rabbitmq-resiliencia.md) · `*.retry.q` (`TTL 2000ms`) |
+| **`P06`** | Mensaje no procesable enviado a DLQ sin bloquear el flujo | **Ejecutada y documentada** (`CBK-22`) | [docs/evidencias/P02-P06-rabbitmq-resiliencia.md](./docs/evidencias/P02-P06-rabbitmq-resiliencia.md) · `*.dlq` vía `carpool.dlx` |
+| **`P07`** | Saga con fallo y compensación real persistente (`available_seats + 1`) | **Ejecutada y documentada** (`CBK-21`) | [docs/evidencias/P01-P07-P08-saga-outbox.md](./docs/evidencias/P01-P07-P08-saga-outbox.md) · [verify-p01-p07-p08.sh](./scripts/verify-p01-p07-p08.sh) |
+| **`P08`** | Caída de RabbitMQ y recuperación vía Transactional Outbox | **Ejecutada y documentada** (`CBK-21`) | [docs/evidencias/P01-P07-P08-saga-outbox.md](./docs/evidencias/P01-P07-P08-saga-outbox.md) · [verify-p01-p07-p08.sh](./scripts/verify-p01-p07-p08.sh) |
 | **`P09`** | Comunicación Java → Go mediante gRPC (`.proto`, dentro/fuera radio) | **Ejecutada y documentada** (`CBK-23`) | [docs/evidencias/P09-P10-grpc-go.md](./docs/evidencias/P09-P10-grpc-go.md) · [verify-p09-p10.ps1](./scripts/verify-p09-p10.ps1) · [verify-p09-p10.sh](./scripts/verify-p09-p10.sh) |
 | **`P10`** | Fallo de Go (`503` deadline, estado coherente) y recuperación | **Ejecutada y documentada** (`CBK-23`) | [docs/evidencias/P09-P10-grpc-go.md](./docs/evidencias/P09-P10-grpc-go.md) · [verify-p09-p10.ps1](./scripts/verify-p09-p10.ps1) |
+
+*(Colección HTTP exportada para Postman/Bruno en [docs/evidencias/carbook-postman-collection.json](./docs/evidencias/carbook-postman-collection.json)).*
 
 ---
 
 ## 9. Equipo y contribuciones
 
-| Rol | Integrante | GitHub | Responsabilidades implementadas |
-| :--- | :--- | :--- | :--- |
-| **Dev 1 · Java / Saga / Gateway** | Carlos Fernando Patiño García | `@carlosfernandev` | Infraestructura Docker (`CBK-01`), PostgreSQL (`CBK-02`), `eureka-server` + `api-gateway` (`CBK-05`), `rides-service` completo (`CBK-06`–`CBK-10`: Saga, Outbox, compensación, Resilience4j). |
-| **Dev 2 · Python / RabbitMQ / Web** | Paulo | `@Soulsilver-awsd` | `contributions-service` FastAPI (`CBK-11`–`CBK-13`: `/quote`, `/wallets`, consumidor `contributions.seat-reserved.q`, idempotencia, reintentos y DLQ) y `carbook-web` (`CBK-20`). |
-| **Dev 3 · Go gRPC / Rust / Observabilidad** | Ángel Alejandro Villón Panimboza | `@angelcontres` | `route-matcher-service` en Go (`CBK-14`–`CBK-16`), `audit-stream-service` + `carbook-cli` en Rust (`CBK-17`–`CBK-18`), OpenTelemetry + Jaeger (`CBK-19`), evidencias `P09`–`P10` (`CBK-23`), ADRs y arquitectura. |
+| Rol | Integrante | GitHub | Tramo en video | Responsabilidades implementadas |
+| :--- | :--- | :--- | :--- | :--- |
+| **Dev 1 · Java / Saga / Gateway** | Carlos Fernando Patiño García | `@carlosfernandev` | `0:00–3:00` | Infraestructura Docker (`CBK-01`), PostgreSQL (`CBK-02`), `eureka-server` + `api-gateway` (`CBK-05`), `rides-service` completo (`CBK-06`–`CBK-10`: Saga, Outbox, compensación, Resilience4j) y evidencias `P01`/`P07`/`P08` (`CBK-21`). |
+| **Dev 2 · Python / RabbitMQ / Web** | Paulo | `@Soulsilver-awsd` | `3:00–5:00` | `contributions-service` FastAPI (`CBK-11`–`CBK-13`: `/quote`, `/wallets`, consumidor `contributions.seat-reserved.q`, idempotencia, reintentos y DLQ), `carbook-web` (`CBK-20`) y evidencias `P02`–`P06` (`CBK-22`). |
+| **Dev 3 · Go gRPC / Rust / Observabilidad** | Ángel Alejandro Villón Panimboza | `@angelcontres` | `5:00–7:30` | `route-matcher-service` en Go (`CBK-14`–`CBK-16`), `audit-stream-service` + `carbook-cli` en Rust (`CBK-17`–`CBK-18`), OpenTelemetry + Jaeger (`CBK-19`), evidencias `P09`–`P10` (`CBK-23`), ADRs y arquitectura. |
+
+**Video de demostración (YouTube, 5–8 min):** `[PENDIENTE: pegar URL público o no listado al subir el video]` · Guion narrativo: [docs/entrega/GUION-VIDEO-STORYTELLING.md](./docs/entrega/GUION-VIDEO-STORYTELLING.md).
 
 ---
 
@@ -270,4 +274,8 @@ cargo run --manifest-path tools/carbook-cli/Cargo.toml -- run-compensation
 | [docs/planificacion/README.md](./docs/planificacion/README.md) | Matriz RACI y Matriz de Trazabilidad (`CBK-01`–`CBK-24`). |
 | [docs/wireframes/WIREFRAMES.md](./docs/wireframes/WIREFRAMES.md) | Wireframes y flujos UX de CARBOOK (`W01`–`W04`). |
 | [docs/prototype/index.html](./docs/prototype/index.html) | Prototipo web interactivo de referencia visual. |
+| [docs/evidencias/P01-P07-P08-saga-outbox.md](./docs/evidencias/P01-P07-P08-saga-outbox.md) | Evidencia reproducible de `P01`, `P07` y `P08` (Saga, compensación y Outbox). |
+| [docs/evidencias/P02-P06-rabbitmq-resiliencia.md](./docs/evidencias/P02-P06-rabbitmq-resiliencia.md) | Evidencia reproducible de `P02`–`P06` (RabbitMQ, reintentos, idempotencia y DLQ). |
 | [docs/evidencias/P09-P10-grpc-go.md](./docs/evidencias/P09-P10-grpc-go.md) | Evidencia reproducible de las pruebas `P09` y `P10` sobre Docker Compose. |
+| [docs/entrega/GUION-VIDEO-STORYTELLING.md](./docs/entrega/GUION-VIDEO-STORYTELLING.md) | Guion técnico narrativo (storytelling, 7:30 min, 3 voces) para el video de YouTube. |
+| [docs/entrega/ENTREGABLE-MOODLE.md](./docs/entrega/ENTREGABLE-MOODLE.md) | Fuente del PDF único para Moodle ([CARBOOK-Entrega-Moodle.pdf](./docs/entrega/CARBOOK-Entrega-Moodle.pdf)). |
