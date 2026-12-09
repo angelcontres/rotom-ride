@@ -14,6 +14,7 @@ import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -37,6 +38,18 @@ public class GlobalExceptionHandler {
         Map<String, Object> body = Map.of(
                 "message", "Validation failed",
                 "errors", fieldErrors
+        );
+        return ResponseEntity.status(HttpStatus.UNPROCESSABLE_ENTITY).body(body);
+    }
+
+    /** Invalid path/query type (e.g. unknown status enum, non-UUID id) -> 422 per field (CBK-25). */
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ResponseEntity<Map<String, Object>> handleTypeMismatch(MethodArgumentTypeMismatchException ex) {
+        String field = ex.getName() != null ? ex.getName() : "parameter";
+        String required = ex.getRequiredType() != null ? ex.getRequiredType().getSimpleName() : "valid value";
+        Map<String, Object> body = Map.of(
+                "message", "Validation failed",
+                "errors", Map.of(field, List.of("must be a valid " + required))
         );
         return ResponseEntity.status(HttpStatus.UNPROCESSABLE_ENTITY).body(body);
     }

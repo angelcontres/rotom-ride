@@ -1,7 +1,9 @@
 package com.carbook.rides.api;
 
+import com.carbook.rides.domain.RideRequestStatus;
 import com.carbook.rides.dto.CreateRideRequestPayload;
 import com.carbook.rides.dto.RideRequestResponse;
+import com.carbook.rides.dto.RideRequestSummaryResponse;
 import com.carbook.rides.service.RideSagaOrchestrator;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -11,9 +13,11 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.List;
 import java.util.UUID;
 
 /**
@@ -36,6 +40,22 @@ public class RideRequestController {
             @RequestHeader(value = "X-Correlation-Id", required = false) String correlationId
     ) {
         return orchestrator.requestSeat(payload, correlationId);
+    }
+
+    /** Persisted history (CBK-25/P11): filter by passengerId and/or status, newest first. */
+    @GetMapping
+    public List<RideRequestResponse> listRideRequests(
+            @RequestParam(value = "passengerId", required = false) String passengerId,
+            @RequestParam(value = "status", required = false) RideRequestStatus status
+    ) {
+        String passenger = (passengerId == null || passengerId.isBlank()) ? null : passengerId.trim();
+        return orchestrator.listRideRequests(passenger, status);
+    }
+
+    /** Real counts by status + pending outbox (CBK-25). Literal route wins over /{requestId}. */
+    @GetMapping("/summary")
+    public RideRequestSummaryResponse getSummary() {
+        return orchestrator.getSummary();
     }
 
     @GetMapping("/{requestId}")

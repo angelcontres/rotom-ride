@@ -6,8 +6,9 @@ import styles from "./EventFeed.module.css";
 const CONN_LABEL: Record<SseConnectionState, string> = {
   connecting: "Conectando a /api/v1/audit/stream…",
   open: "SSE en vivo (audit-stream-service vía gateway)",
+  reconnecting: "SSE desconectado: reconectando con backoff y resincronizando por REST…",
   closed: "SSE cerrado",
-  error: "SSE con error de red; el navegador reintenta automáticamente…",
+  error: "SSE con error de red; reintentando con backoff…",
 };
 
 interface EventFeedProps {

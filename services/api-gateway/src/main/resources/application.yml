@@ -21,7 +21,7 @@ spring:
         - id: audit-stream-service
           uri: ${AUDIT_SERVICE_BASE_URL:http://audit-stream-service:8090}
           predicates:
-            - Path=/api/v1/audit/**
+            - Path=/api/v1/audit/**,/api/v1/monitoring/**
 
 eureka:
   client:

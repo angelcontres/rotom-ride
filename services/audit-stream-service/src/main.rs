@@ -3,6 +3,7 @@ mod consumer;
 mod db;
 mod http;
 mod model;
+mod monitoring;
 
 use std::{net::SocketAddr, sync::Arc, time::Duration};
 
@@ -38,6 +39,7 @@ async fn main() {
     let state = AppState {
         reader: Arc::new(PgTimelineReader { pool }),
         tx,
+        cfg: cfg.clone(),
     };
     let app = build_router(state);
 

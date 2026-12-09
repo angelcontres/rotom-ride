@@ -84,6 +84,44 @@ export interface RideRequestResponse {
   updatedAt: string;
 }
 
+/** GET /api/v1/ride-requests/summary (CBK-25): conteos reales por estado + outbox PENDING. */
+export interface RideRequestSummary {
+  pendingValidation: number;
+  seatReserved: number;
+  confirmed: number;
+  failedValidation: number;
+  cancelledCompensated: number;
+  outboxPending: number;
+  total: number;
+}
+
+/** Salud real de un servicio según GET /api/v1/monitoring/overview (CBK-26). */
+export interface ServiceHealth {
+  name: string;
+  status: "UP" | "DOWN" | string;
+  latencyMs: number | null;
+}
+
+/** Cola RabbitMQ real (Management API) según el overview (CBK-26). */
+export interface QueueStat {
+  name: string;
+  messagesReady: number;
+  messagesUnacknowledged: number;
+  messages: number;
+}
+
+/** GET /api/v1/monitoring/overview (CBK-26): cero datos simulados. */
+export interface MonitoringOverview {
+  generatedAt: string;
+  services: ServiceHealth[];
+  sagaSummary: RideRequestSummary | null;
+  outboxPending: number | null;
+  queuesReady: number;
+  queuesUnacknowledged: number;
+  dlqMessages: number;
+  queues: QueueStat[];
+}
+
 export interface WalletResponse {
   studentId: string;
   displayName: string;

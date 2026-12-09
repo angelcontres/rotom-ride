@@ -18,7 +18,9 @@ import {
   haversineMeters,
 } from "../../../shared/utils/formatters";
 import { useSagaPolling } from "../hooks/useSagaPolling";
+import { useRideHistory } from "../hooks/useRideHistory";
 import { CabinHero } from "../components/CabinHero";
+import { RideHistoryPanel } from "../components/RideHistoryPanel";
 import { RideStatusPanel } from "../components/RideStatusPanel";
 import styles from "./CabinPage.module.css";
 
@@ -38,6 +40,13 @@ export function CabinPage({ onNavigate }: CabinPageProps) {
   const [simulateTransient, setSimulateTransient] = useState(false);
   const [simulatePermanent, setSimulatePermanent] = useState(false);
   const { saga, polling, pollError } = useSagaPolling(requestId);
+  const [historyTick, setHistoryTick] = useState(0);
+  const {
+    items: history,
+    loading: historyLoading,
+    error: historyError,
+    retry: retryHistory,
+  } = useRideHistory(passengerId, historyTick);
   const notifiedRef = useRef<string | null>(null);
 
   const routeIndex = useMemo(() => {
@@ -57,6 +66,7 @@ export function CabinPage({ onNavigate }: CabinPageProps) {
     if (!SAGA_TERMINAL_STATUSES.includes(saga.status)) return;
     notifiedRef.current = saga.requestId;
     reload();
+    setHistoryTick((tick) => tick + 1);
     if (saga.status === "CONFIRMED") showToast("Cupo confirmado: la Saga llegó a CONFIRMED.");
     else if (saga.status === "CANCELLED_COMPENSATED")
       showToast("Aporte rechazado: la Saga compensó el cupo (CANCELLED_COMPENSATED).", "warn");
@@ -89,6 +99,7 @@ export function CabinPage({ onNavigate }: CabinPageProps) {
         simulatePermanentError: simulatePermanent,
       });
       setRequestId(created.requestId);
+      setHistoryTick((tick) => tick + 1);
       showToast("Solicitud aceptada (202). Observando la Saga…");
     } catch (err) {
       if (err instanceof ApiError) {
@@ -174,6 +185,15 @@ export function CabinPage({ onNavigate }: CabinPageProps) {
       ) : null}
 
       {saga ? <RideStatusPanel saga={saga} polling={polling} pollError={pollError} /> : null}
+
+      <RideHistoryPanel
+        items={history}
+        loading={historyLoading}
+        error={historyError}
+        selectedRequestId={requestId}
+        onRetry={retryHistory}
+        onSelect={(item) => setRequestId(item.requestId)}
+      />
     </div>
   );
 }

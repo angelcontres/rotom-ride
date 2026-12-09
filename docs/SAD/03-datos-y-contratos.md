@@ -138,6 +138,8 @@ Todos los endpoints externos se exponen a través de **`api-gateway` (`:8080`)**
 | `GET /api/v1/routes` | Lista rutas disponibles (opcionalmente filtradas por cupos > 0). | `200 OK` |
 | `POST /api/v1/ride-requests` | Estudiante pasajero solicita cupo; ejecuta gRPC Go + REST Python + reserva local + Outbox. | `202 Accepted` (`SEAT_RESERVED`), `409 Conflict` (sin cupos), `422 Unprocessable Entity` (fuera de rango), `503 Service Unavailable` (Go/Python caído o timeout) |
 | `GET /api/v1/ride-requests/{requestId}` | Consulta estado persistido de la Saga (`PENDING_VALIDATION`, `FAILED_VALIDATION`, `SEAT_RESERVED`, `CONFIRMED`, `CANCELLED_COMPENSATED`). | `200 OK`, `404 Not Found` |
+| `GET /api/v1/ride-requests` | Historial persistido del Portal (CBK-25/P11): filtrable por `passengerId` y/o `status`, ordenado por `created_at DESC`. Recupera el estado real tras recargar la app. | `200 OK`, `422 Unprocessable Entity` (status inválido) |
+| `GET /api/v1/ride-requests/summary` | Conteos reales por estado + eventos `PENDING` en `outbox_events` (CBK-25); lo consume el monitoreo (CBK-26). | `200 OK` |
 
 **Ejemplo `POST /api/v1/ride-requests` (Request):**
 ```json
@@ -193,7 +195,8 @@ Todos los endpoints externos se exponen a través de **`api-gateway` (`:8080`)**
 | Método y ruta | Uso | Códigos de respuesta |
 | :--- | :--- | :--- |
 | `GET /api/v1/audit/sagas/{correlationId}` | Devuelve la línea de tiempo ordenada de todos los eventos RabbitMQ capturados para una Saga. | `200 OK` |
-| `GET /api/v1/audit/stream` | Stream Server-Sent Events (`text/event-stream`) en tiempo real hacia la vista `Sistema` de CARBOOK. | `200 OK (stream)` |
+| `GET /api/v1/audit/stream` | Stream Server-Sent Events (`text/event-stream`) en tiempo real hacia la vista `Sistema` de CARBOOK. Cada evento lleva `id: <eventId>`; ante reconexión se acepta `Last-Event-ID` (cabecera o `?lastEventId=`) y se reproducen los eventos persistidos posteriores antes del broadcast en vivo. Keep-alive cada 15 s. | `200 OK (stream)` |
+| `GET /api/v1/monitoring/overview` | Monitoreo real (CBK-26/P15): salud+latencia de rides/contributions/route-matcher/rabbitmq/audit, conteos de Sagas vía rides-service y `messages_ready`/`unacknowledged`/DLQ vía RabbitMQ Management API. Cero datos simulados. | `200 OK` |
 
 ---
 

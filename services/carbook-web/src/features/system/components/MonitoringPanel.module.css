@@ -1,0 +1,24 @@
+.panel { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+.head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.title { font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-dim); margin: 0; display: flex; align-items: center; gap: 8px; }
+.subTitle { font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-dim); margin: 6px 0 0; }
+.ghostBtn { background: transparent; color: var(--ink); border: 1px solid var(--line-ctrl); border-radius: 999px; padding: 6px 14px; font-size: 12.5px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+.banner { border: 1px solid var(--accent-red); color: var(--ink); border-radius: 8px; padding: 10px 12px; font-size: 13px; }
+.empty, .note { color: var(--ink-faint); font-size: 12.5px; margin: 0; }
+.services, .counts, .queues { list-style: none; margin: 0; padding: 0; }
+.serviceRow { display: flex; align-items: center; gap: 10px; padding: 7px 2px; border-top: 1px solid var(--line); font-size: 13px; }
+.serviceRow:first-child { border-top: 0; }
+.dot { width: 9px; height: 9px; border-radius: 50%; flex: none; }
+.dotUp { background: var(--accent-green); }
+.dotDown { background: var(--accent-red); }
+.serviceName { font-family: var(--f-mono); color: var(--ink); }
+.serviceStatus { font-family: var(--f-mono); font-size: 11.5px; color: var(--ink-dim); margin-left: auto; }
+.latency { font-family: var(--f-mono); font-size: 11.5px; color: var(--ink-faint); }
+.counts { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; }
+.countItem { border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; display: flex; flex-direction: column; gap: 2px; }
+.countLabel { font-family: var(--f-mono); font-size: 10.5px; color: var(--ink-faint); word-break: break-all; }
+.countValue { font-family: var(--f-mono); font-size: 16px; color: var(--ink); }
+.queueRow { display: flex; flex-direction: column; gap: 1px; padding: 6px 2px; border-top: 1px solid var(--line); }
+.queueDlq .queueName { color: var(--accent-red); }
+.queueName { font-family: var(--f-mono); font-size: 12px; color: var(--ink-dim); word-break: break-all; }
+.queueMeta { font-family: var(--f-mono); font-size: 11px; color: var(--ink-faint); }
