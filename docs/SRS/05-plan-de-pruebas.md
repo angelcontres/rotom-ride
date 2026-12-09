@@ -23,6 +23,20 @@ Cada equipo deberá ejecutar y documentar todos los escenarios (`P01`–`P10`) s
 
 ---
 
+## 5.1.bis Matriz de la Adenda Técnica Obligatoria (P11–P15, EP-07)
+
+Definida por la Adenda Técnica (`INDICACIONES.md` §10) y los tickets `CBK-25`–`CBK-30`. Se ejecuta sobre `carbook-web` conectado al stack real vía `api-gateway`.
+
+| Prueba | Escenario | Qué se debe ejecutar y demostrar en el sistema | Requisitos relacionados |
+| :--- | :--- | :--- | :--- |
+| **P11** | **Portal de usuario persistido** | Iniciar una operación desde el Portal (`POST /api/v1/routes` / `POST /api/v1/ride-requests` en `carbook-web`), verificar efectos reales en PostgreSQL (`rides_schema`, `contributions_schema`, `geo_schema`), visualizar `requestId`/`correlationId` con estados diferenciados (pendientes, completadas, fallidas, compensadas) y recuperar el estado persistido tras recargar/reabrir el navegador. Nunca éxito prematuro antes de `CONFIRMED`. | `RF-E1`, `RF-E2`, `RNF-10` |
+| **P12** | **SSE en vivo** | Observar por SSE (`GET /api/v1/audit/stream` vía gateway) las transiciones automáticas `SEAT_RESERVED → CONFIRMED` y `CANCELLED_COMPENSATED` sin recargar la página. | `RF-E3`, `RNF-10` |
+| **P13** | **Concurrencia sobre recurso limitado** | Lanzar ≥3 solicitudes simultáneas sobre una ruta con `available_seats = 1` o `2`. Verificar `available_seats >= 0`, cero sobreventa, cero débitos duplicados y respuestas coherentes (`202` en la cantidad de cupos, `409 Conflict` en el resto). | `RF-E4`, `RNF-08` |
+| **P14** | **Desconexión y reconexión SSE** | Interrumpir la conexión del frontend (corte de red/stream), avanzar el estado en backend, restablecer y comprobar reconexión con backoff + resincronización del estado persistido real (replay por `Last-Event-ID` e historial REST). | `RF-E3`, `RNF-11` |
+| **P15** | **Fallo de servicio en paralelo** | Detener `contributions-service` (y/o `route-matcher-service`) mientras corren operaciones simultáneas: el Panel de monitoreo muestra el servicio en `DOWN`, hay mensajes pendientes/`503` sin éxito prematuro y, tras el reinicio, el sistema converge (`CONFIRMED` o `CANCELLED_COMPENSATED`). | `RF-E2`, `RF-E5`, `RNF-04` |
+
+---
+
 ## 5.2 Criterios de ejecución y documentación
 
 > **Fallos provocados, resultados medidos:** No se exige que el sistema sobreviva sin ningún error a todas las interrupciones. Se exige que identifiquen los errores, documenten el comportamiento real, protejan la consistencia y demuestren sus medidas de recuperación.
