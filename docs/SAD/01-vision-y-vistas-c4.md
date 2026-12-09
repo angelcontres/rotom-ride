@@ -48,7 +48,7 @@ flowchart TD
     User["Usuario / Navegador / carbook-cli"]
 
     subgraph Edge["Borde y Descubrimiento"]
-        Web["carbook-web · React + Vite + Nginx + Leaflet + SSE\nVoluntario · Puerto 3000"]
+        Web["carbook-web · React + Vite + Nginx + Leaflet + SSE\nObligatorio EP-07 · Puerto 3000"]
         Gateway["api-gateway · Spring Cloud Gateway\nObligatorio · Puerto 8080"]
         Eureka["eureka-server · Spring Cloud Netflix\nObligatorio · Puerto 8761"]
     end
@@ -57,10 +57,10 @@ flowchart TD
         Java["rides-service · Java / Spring Boot + Resilience4j\nRutas · Cupos · Orquestador Saga · Outbox"]
         Python["contributions-service · Python / FastAPI\nCotización REST · Billetera simulada"]
         Go["route-matcher-service · Go / gRPC Server\nProximidad Haversine · Paradas confirmadas"]
+        Rust["audit-stream-service · Rust / Tokio + Lapin + Axum\nConsumidor universal # · Timeline + SSE + monitoreo (EP-07)"]
     end
 
     subgraph Voluntary["Ampliaciones Voluntarias"]
-        Rust["audit-stream-service · Rust / Tokio + Lapin + Axum\nConsumidor universal # · Timeline + SSE"]
         Jaeger["jaeger · OpenTelemetry Collector + UI\nTrazas OTLP 4317 · UI 16686"]
     end
 
@@ -78,7 +78,7 @@ flowchart TD
 
     Gateway -->|"HTTP/JSON · rutas y solicitudes"| Java
     Gateway -->|"HTTP/JSON · consulta billetera/cotización"| Python
-    Gateway -->|"HTTP/SSE · timeline de auditoría"| Rust
+    Gateway -->|"HTTP/SSE · timeline de auditoría + /monitoring/overview"| Rust
 
     Java -->|"gRPC / Protobuf :9090 · deadline 2000ms"| Go
     Java -->|"REST HTTP/JSON :8000 · POST /quote"| Python

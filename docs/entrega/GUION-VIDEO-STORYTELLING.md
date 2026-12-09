@@ -12,8 +12,8 @@
 | :--- | :---: | :--- | :--- | :--- |
 | **Acto 1** | `0:00–1:00` | **Carlos Fernando Patiño García** (`@carlosfernandev`) | Dev 1 | Contexto, problema real y arquitectura políglota |
 | **Acto 2** | `1:00–3:00` | **Carlos Fernando Patiño García** (`@carlosfernandev`) | Dev 1 | `P01` (flujo exitoso) + `P08` (caída de RabbitMQ / Outbox) |
-| **Acto 3** | `3:00–5:00` | **Paulo** (`@Soulsilver-awsd`) | Dev 2 | `P07` (compensación real) + `P04`/`P05`/`P06` (idempotencia, retry, DLQ) |
-| **Acto 4** | `5:00–7:30` | **Ángel Alejandro Villón Panimboza** (`@angelcontres`) | Dev 3 | `P09`/`P10` (Go gRPC, deadline 2s, `503` y recuperación) + Rust/Jaeger + cierre |
+| **Acto 3** | `3:00–5:00` | **Paulo** (`@Soulsilver-awsd`) | Dev 2 | `P07` (compensación real) + `P04`/`P05`/`P06` (idempotencia, retry, DLQ) + Portal `carbook-web` (`P11`) y concurrencia `P13` |
+| **Acto 4** | `5:00–7:30` | **Ángel Alejandro Villón Panimboza** (`@angelcontres`) | Dev 3 | `P09`/`P10` (Go gRPC, deadline 2s, `503` y recuperación) + Rust/Jaeger + Panel de monitoreo y fallo en paralelo (`P15`) + cierre |
 
 ---
 
@@ -44,6 +44,8 @@
 > **Guion:**  
 > *"Hola, soy Paulo, Dev 2, encargado de `contributions-service` en Python y la topología de RabbitMQ. Ahora es el turno de Luis (`P07`), que solo tiene 50 centavos en su billetera. Como la validación inicial de ruta es correcta, Java reserva temporalmente el cupo (`SEAT_RESERVED`) y emite `SeatReserved`. Cuando mi consumidor en Python lee `contributions.seat-reserved.q`, verifica en PostgreSQL que Luis no tiene saldo suficiente y publica `ContributionRejected`. Inmediatamente, el consumidor de Java ejecuta la compensación real: devuelve el cupo con `available_seats + 1`, cambia la solicitud a `CANCELLED_COMPENSATED` y emite `RideCancelled`.*  
 > *Además, protegimos el consumidor contra fallos reales (`P04`–`P06`): si enviamos un fallo transitorio (`simulateTransientError=true`), Python lo redirige a `contributions.seat-reserved.retry.q` con TTL de 2 segundos y lo recupera al tercer intento. Si llega un mensaje corrupto o permanente (`simulatePermanentError=true`), hace `NACK` sin requeue hacia `contributions.seat-reserved.dlq` sin frenar los viajes válidos. Y si llega un evento duplicado con el mismo `eventId`, nuestra tabla `processed_events` garantiza cero cobros dobles."*
+>
+> *(En la pantalla del Portal `carbook-web`:)* *"Y todo esto se puede seguir desde el navegador (`P11`): la Cabina muestra el historial persistido de Ana —pendientes, completadas, fallidas y compensadas— recuperado desde el backend aunque recarguemos la página; y si lanzamos seis solicitudes a la vez sobre dos cupos (`P13`), entran exactamente dos y el resto recibe `409`, sin sobreventa."*
 
 ---
 
@@ -54,5 +56,5 @@
 > **Guion:**  
 > *"Hola, soy Ángel Villón, Dev 3, responsable de `route-matcher-service` en Go, los contratos `.proto` y la observabilidad. Aquí vemos el contrato gRPC `EvaluateDropoffProximity` respondiendo con `grpcurl` mediante server reflection (`P09`): 94 metros dentro de rango, 5.5 kilómetros fuera de rango con `422`.*  
 > *Ahora probamos el escenario crítico `P10`: detenemos el contenedor de Go. Al enviar una solicitud de viaje, Java respeta el deadline gRPC de 2000 milisegundos y el Circuit Breaker de Resilience4j, responde `503 Service Unavailable`, registra `FAILED_VALIDATION` y deja los cupos intactos. Al reiniciar Go, el sistema vuelve a confirmar viajes de inmediato.*  
-> *Por último, cada salto HTTP, gRPC y RabbitMQ propaga `correlationId` y `traceparent`, capturados por nuestro servicio en Rust (`audit-stream-service`) y visualizados de punta a punta en Jaeger.*  
-> *En conclusión, separar fronteras de datos por esquema, combinar gRPC/REST en el borde síncrono y blindar la consistencia eventual con Outbox, compensación real y DLQ nos permitió construir un sistema resiliente incluso cuando sus piezas caen. Todo el código, scripts reproducibles y evidencias `P01`–`P10` están en el repositorio. Muchas gracias."*
+> *Por último, cada salto HTTP, gRPC y RabbitMQ propaga `correlationId` y `traceparent`, capturados por nuestro servicio en Rust (`audit-stream-service`) y visualizados de punta a punta en Jaeger. En el Panel de monitoreo vemos la disponibilidad real de los cinco servicios con sus latencias: si detenemos `contributions-service` en pleno vuelo (`P15`), el panel lo muestra en `DOWN`, las solicitudes responden `503` sin ningún éxito falso y, al reiniciarlo, el sistema converge de nuevo a `CONFIRMED` de forma automática.*  
+> *En conclusión, separar fronteras de datos por esquema, combinar gRPC/REST en el borde síncrono y blindar la consistencia eventual con Outbox, compensación real y DLQ nos permitió construir un sistema resiliente incluso cuando sus piezas caen. Todo el código, scripts reproducibles y evidencias `P01`–`P15` están en el repositorio. Muchas gracias."*
