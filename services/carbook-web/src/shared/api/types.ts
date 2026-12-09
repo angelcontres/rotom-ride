@@ -138,6 +138,10 @@ export interface AuditEvent {
   payload: Record<string, unknown>;
   occurredAt: string;
   receivedAt: string;
+  /** Intentos previos de la entrega (`x-retry-count` AMQP, CBK-26); null si no hubo reintentos. */
+  retryCount: number | null;
+  /** Muertes en cola asociadas (`x-death`); null si nunca fue dead-lettered. */
+  xDeathCount: number | null;
 }
 
 export interface SagaTimeline {

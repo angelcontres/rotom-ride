@@ -54,6 +54,8 @@ export function EventFeed({ feed, conn, connected, onToggleConnection, onSelectE
                 <span className={styles.feedMeta}>
                   {event.routingKey} · {event.sourceService} · {formatDateTime(event.occurredAt)} ·
                   corr {shortId(event.correlationId)}
+                  {event.retryCount ? ` · reintentos ${event.retryCount}` : ""}
+                  {event.xDeathCount ? ` · x-death ${event.xDeathCount}` : ""}
                 </span>
               </button>
             </li>

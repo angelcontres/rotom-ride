@@ -218,6 +218,8 @@ mod tests {
                 payload: json!({"passengerId": "student-ana"}),
                 occurred_at: Utc::now(),
                 received_at: Utc::now(),
+                retry_count: None,
+                x_death_count: None,
             }],
         });
 
