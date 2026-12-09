@@ -1,51 +1,62 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { useRoutes } from "../../../shared/hooks/useRoutes";
+import { useResilientSse, type ResilientSseState } from "../../../shared/hooks/useResilientSse";
 import type { AuditEvent } from "../../../shared/api/types";
-import {
-  subscribeAuditStream,
-  type SseConnectionState,
-} from "../services/auditService";
+import type { SseConnectionState } from "../services/auditService";
 import { EventFeed } from "../components/EventFeed";
+import { MonitoringPanel } from "../components/MonitoringPanel";
 import { SagaLookupPanel } from "../components/SagaLookupPanel";
 import { TimelinePanel } from "../components/TimelinePanel";
 import styles from "./SystemPage.module.css";
 
 const MAX_FEED = 80;
 
-/** W04 · Sistema: eventos en vivo por SSE + estado real de la Saga e historial REST. */
+function toFeedState(state: ResilientSseState): SseConnectionState {
+  switch (state) {
+    case "idle":
+    case "closed":
+      return "closed";
+    case "connecting":
+      return "connecting";
+    case "open":
+      return "open";
+    case "reconnecting":
+      return "reconnecting";
+  }
+}
+
+/** W04 · Sistema: monitoreo real + eventos SSE resilientes con resincronización REST. */
 export function SystemPage() {
   const { routes } = useRoutes();
-  const [conn, setConn] = useState<SseConnectionState>("closed");
-  const [connected, setConnected] = useState(false);
+  const [live, setLive] = useState(false);
   const [feed, setFeed] = useState<AuditEvent[]>([]);
 
   const [correlationId, setCorrelationId] = useState("");
   const [reloadTick, setReloadTick] = useState(0);
+  const [overviewTick, setOverviewTick] = useState(0);
   const correlationRef = useRef("");
   correlationRef.current = correlationId;
-  const wasOpenRef = useRef(false);
 
-  useEffect(() => {
-    if (!connected) return;
-    const unsubscribe = subscribeAuditStream(
-      (event) => {
-        setFeed((current) => {
-          if (current.some((item) => item.eventId === event.eventId)) return current;
-          return [event, ...current].slice(0, MAX_FEED);
-        });
-        setCorrelationId((current) => current || event.correlationId);
-      },
-      (state) => {
-        setConn(state);
-        // Al reconectar tras una caída se reconcilia con el historial REST (ADR-002/ADR-007).
-        if (state === "open" && wasOpenRef.current && correlationRef.current) {
-          setReloadTick((tick) => tick + 1);
-        }
-        if (state === "open") wasOpenRef.current = true;
-      },
-    );
-    return unsubscribe;
-  }, [connected]);
+  const handleEvent = useCallback((event: AuditEvent) => {
+    setFeed((current) => {
+      if (current.some((item) => item.eventId === event.eventId)) return current;
+      return [event, ...current].slice(0, MAX_FEED);
+    });
+    setCorrelationId((current) => current || event.correlationId);
+  }, []);
+
+  // Al reconectar tras una caída se resincroniza el estado persistido vía REST
+  // (timeline de la saga en curso + overview), sin depender solo del replay SSE.
+  const handleReconnect = useCallback(() => {
+    setOverviewTick((tick) => tick + 1);
+    if (correlationRef.current) setReloadTick((tick) => tick + 1);
+  }, []);
+
+  const { state, attempt } = useResilientSse({
+    enabled: live,
+    onEvent: handleEvent,
+    onReconnect: handleReconnect,
+  });
 
   const loadTimelineFor = (id: string) => {
     setCorrelationId(id);
@@ -56,26 +67,25 @@ export function SystemPage() {
   return (
     <div className={styles.page}>
       <div className={styles.head}>
-        <h1>Sistema · Diagnóstico en vivo</h1>
+        <h1>Sistema · Monitoreo y diagnóstico en vivo</h1>
         <p>
-          Saga, outbox y RabbitMQ sin recargar: suscríbete al stream y consulta cualquier
-          solicitud. Rutas publicadas ahora: <span className="tabular-nums">{routes.length}</span>.
+          Salud real de servicios, Sagas y colas sin recargar; el SSE se reconecta con backoff
+          {attempt > 0 ? ` (intento ${attempt})` : ""} y resincroniza por REST. Rutas publicadas
+          ahora: <span className="tabular-nums">{routes.length}</span>.
         </p>
       </div>
 
       <div className={styles.grid}>
         <EventFeed
           feed={feed}
-          conn={conn}
-          connected={connected}
-          onToggleConnection={() => {
-            setConnected((value) => !value);
-            if (connected) setConn("closed");
-          }}
+          conn={toFeedState(state)}
+          connected={live}
+          onToggleConnection={() => setLive((value) => !value)}
           onSelectEvent={loadTimelineFor}
         />
 
         <div className={styles.sideStack}>
+          <MonitoringPanel refreshTick={overviewTick} />
           <SagaLookupPanel onUseCorrelation={loadTimelineFor} />
           <TimelinePanel
             correlationId={correlationId}

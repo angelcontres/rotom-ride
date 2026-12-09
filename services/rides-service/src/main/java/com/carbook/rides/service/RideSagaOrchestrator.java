@@ -10,8 +10,11 @@ import com.carbook.rides.client.QuoteNotFoundException;
 import com.carbook.rides.domain.RideRequestEntity;
 import com.carbook.rides.domain.RideRequestStatus;
 import com.carbook.rides.domain.RouteEntity;
+import com.carbook.rides.domain.OutboxStatus;
 import com.carbook.rides.dto.CreateRideRequestPayload;
 import com.carbook.rides.dto.RideRequestResponse;
+import com.carbook.rides.dto.RideRequestSummaryResponse;
+import com.carbook.rides.repository.OutboxEventRepository;
 import com.carbook.rides.repository.RideRequestRepository;
 import com.carbook.rides.repository.RouteRepository;
 import io.github.resilience4j.circuitbreaker.CallNotPermittedException;
@@ -19,6 +22,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
 
+import java.util.List;
 import java.util.UUID;
 
 /**
@@ -33,6 +37,7 @@ public class RideSagaOrchestrator {
     private final ProximityEvaluator proximityEvaluator;
     private final ContributionQuoteClient contributionQuoteClient;
     private final OutboxService outboxService;
+    private final OutboxEventRepository outboxEventRepository;
     private final TransactionTemplate transactionTemplate;
 
     public RideSagaOrchestrator(
@@ -41,6 +46,7 @@ public class RideSagaOrchestrator {
             ProximityEvaluator proximityEvaluator,
             ContributionQuoteClient contributionQuoteClient,
             OutboxService outboxService,
+            OutboxEventRepository outboxEventRepository,
             TransactionTemplate transactionTemplate
     ) {
         this.routeRepository = routeRepository;
@@ -48,6 +54,7 @@ public class RideSagaOrchestrator {
         this.proximityEvaluator = proximityEvaluator;
         this.contributionQuoteClient = contributionQuoteClient;
         this.outboxService = outboxService;
+        this.outboxEventRepository = outboxEventRepository;
         this.transactionTemplate = transactionTemplate;
     }
 
@@ -110,6 +117,40 @@ public class RideSagaOrchestrator {
         RideRequestEntity entity = rideRequestRepository.findById(requestId)
                 .orElseThrow(() -> new ResourceNotFoundException("Ride request not found: " + requestId));
         return RideRequestResponse.fromEntity(entity);
+    }
+
+    /**
+     * Persisted history (CBK-25/P11): real state recovered after reload/reopen by
+     * filtering passengerId and/or status, newest first. Null filters mean "all".
+     */
+    @Transactional(readOnly = true)
+    public List<RideRequestResponse> listRideRequests(String passengerId, RideRequestStatus status) {
+        List<RideRequestEntity> entities;
+        if (passengerId != null && status != null) {
+            entities = rideRequestRepository.findByPassengerIdAndStatusOrderByCreatedAtDesc(passengerId, status);
+        } else if (passengerId != null) {
+            entities = rideRequestRepository.findByPassengerIdOrderByCreatedAtDesc(passengerId);
+        } else if (status != null) {
+            entities = rideRequestRepository.findByStatusOrderByCreatedAtDesc(status);
+        } else {
+            entities = rideRequestRepository.findAllByOrderByCreatedAtDesc();
+        }
+        return entities.stream().map(RideRequestResponse::fromEntity).toList();
+    }
+
+    /** Real per-status counts + PENDING outbox events (CBK-25; consumed by CBK-26 monitoring). */
+    @Transactional(readOnly = true)
+    public RideRequestSummaryResponse getSummary() {
+        long pending = rideRequestRepository.countByStatus(RideRequestStatus.PENDING_VALIDATION);
+        long reserved = rideRequestRepository.countByStatus(RideRequestStatus.SEAT_RESERVED);
+        long confirmed = rideRequestRepository.countByStatus(RideRequestStatus.CONFIRMED);
+        long failed = rideRequestRepository.countByStatus(RideRequestStatus.FAILED_VALIDATION);
+        long compensated = rideRequestRepository.countByStatus(RideRequestStatus.CANCELLED_COMPENSATED);
+        return new RideRequestSummaryResponse(
+                pending, reserved, confirmed, failed, compensated,
+                outboxEventRepository.countByStatus(OutboxStatus.PENDING),
+                pending + reserved + confirmed + failed + compensated
+        );
     }
 
     private InitialState initializeRequest(CreateRideRequestPayload payload, UUID correlationId, String passengerId) {

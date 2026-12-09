@@ -1,0 +1,22 @@
+.panel { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+.head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.title { font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-dim); margin: 0; display: flex; align-items: center; gap: 8px; }
+.note { color: var(--ink-faint); font-size: 12.5px; margin: 0; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip, .chipActive { background: transparent; color: var(--ink-dim); border: 1px solid var(--line-ctrl); border-radius: 999px; padding: 5px 12px; font-size: 12px; cursor: pointer; }
+.chipActive { background: var(--bone); color: var(--ink-on-bone); border-color: var(--bone); }
+.ghostBtn { background: transparent; color: var(--ink); border: 1px solid var(--line-ctrl); border-radius: 999px; padding: 6px 14px; font-size: 12.5px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+.banner { border: 1px solid var(--accent-red); color: var(--ink); border-radius: 8px; padding: 10px 12px; font-size: 13px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.empty { color: var(--ink-faint); font-size: 13px; margin: 0; }
+.list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.row { width: 100%; display: flex; align-items: center; gap: 12px; text-align: left; background: transparent; border: 0; border-top: 1px solid var(--line); color: inherit; cursor: pointer; font: inherit; padding: 10px 6px; }
+.row:first-child { border-top: 0; }
+.rowSelected { background: var(--card-hover); border-radius: 8px; }
+.badge { flex: none; font-size: 11px; font-family: var(--f-mono); border-radius: 999px; padding: 3px 10px; border: 1px solid var(--line-ctrl); color: var(--ink-dim); }
+.badge_pending { color: var(--accent-amber); border-color: var(--accent-amber); }
+.badge_completed { color: var(--accent-green); border-color: var(--accent-green); }
+.badge_failed { color: var(--accent-red); border-color: var(--accent-red); }
+.badge_compensated { color: var(--ink); border-color: var(--ink-dim); }
+.rowMain { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.ids { font-family: var(--f-mono); font-size: 12.5px; color: var(--ink); word-break: break-all; }
+.meta { font-family: var(--f-mono); font-size: 11.5px; color: var(--ink-faint); word-break: break-all; }

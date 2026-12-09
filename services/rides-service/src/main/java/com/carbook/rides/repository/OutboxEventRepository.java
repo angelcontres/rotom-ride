@@ -21,4 +21,6 @@ public interface OutboxEventRepository extends JpaRepository<OutboxEventEntity, 
     );
 
     List<OutboxEventEntity> findByCorrelationId(UUID correlationId);
+
+    long countByStatus(OutboxStatus status);
 }

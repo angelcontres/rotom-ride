@@ -61,19 +61,50 @@ ORDER BY occurred_at ASC, received_at ASC
     .fetch_all(pool)
     .await?;
 
-    let events = rows
-        .into_iter()
-        .map(|row| AuditEvent {
-            event_id: row.get("event_id"),
-            correlation_id: row.get("correlation_id"),
-            event_type: row.get("event_type"),
-            routing_key: row.get("routing_key"),
-            source_service: row.get("source_service"),
-            payload: row.get("payload"),
-            occurred_at: row.get("occurred_at"),
-            received_at: row.get("received_at"),
-        })
-        .collect();
+    Ok(rows.into_iter().map(row_to_event).collect())
+}
 
-    Ok(events)
+fn row_to_event(row: sqlx::postgres::PgRow) -> AuditEvent {
+    AuditEvent {
+        event_id: row.get("event_id"),
+        correlation_id: row.get("correlation_id"),
+        event_type: row.get("event_type"),
+        routing_key: row.get("routing_key"),
+        source_service: row.get("source_service"),
+        payload: row.get("payload"),
+        occurred_at: row.get("occurred_at"),
+        received_at: row.get("received_at"),
+    }
+}
+
+/// Eventos posteriores al `Last-Event-ID` recibido (CBK-26/P14): replay acotado
+/// tras una reconexión SSE. Si el id no existe, no se reproduce nada.
+pub async fn find_after_event(
+    pool: &PgPool,
+    last_event_id: Uuid,
+    limit: i64,
+) -> Result<Vec<AuditEvent>, sqlx::Error> {
+    let anchor: Option<chrono::DateTime<chrono::Utc>> = sqlx::query_scalar(
+        "SELECT received_at FROM audit_schema.saga_audit_events WHERE event_id = $1",
+    )
+    .bind(last_event_id)
+    .fetch_optional(pool)
+    .await?;
+    let Some(received_after) = anchor else {
+        return Ok(Vec::new());
+    };
+    let rows = sqlx::query(
+        r#"
+SELECT event_id, correlation_id, event_type, routing_key, source_service, payload, occurred_at, received_at
+FROM audit_schema.saga_audit_events
+WHERE received_at > $1
+ORDER BY received_at ASC
+LIMIT $2
+"#,
+    )
+    .bind(received_after)
+    .bind(limit)
+    .fetch_all(pool)
+    .await?;
+    Ok(rows.into_iter().map(row_to_event).collect())
 }

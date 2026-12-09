@@ -13,6 +13,12 @@ pub struct Config {
     pub rabbitmq_password: String,
     pub rabbitmq_exchange: String,
     pub audit_port: u16,
+    // CBK-26: destinos del monitoreo real (overview). Defaults = DNS de Compose.
+    pub rides_base_url: String,
+    pub contributions_base_url: String,
+    pub route_matcher_host: String,
+    pub route_matcher_port: u16,
+    pub rabbitmq_management_base_url: String,
 }
 
 impl Config {
@@ -29,6 +35,17 @@ impl Config {
             rabbitmq_password: get_env("RABBITMQ_PASSWORD", "CHANGE_ME_MQ"),
             rabbitmq_exchange: get_env("RABBITMQ_EXCHANGE", "carpool.events"),
             audit_port: get_env_u16("AUDIT_PORT", 8090),
+            rides_base_url: get_env("RIDES_BASE_URL", "http://rides-service:8081"),
+            contributions_base_url: get_env(
+                "CONTRIBUTIONS_BASE_URL",
+                "http://contributions-service:8000",
+            ),
+            route_matcher_host: get_env("ROUTE_MATCHER_HOST", "route-matcher-service"),
+            route_matcher_port: get_env_u16("ROUTE_MATCHER_PORT", 9090),
+            rabbitmq_management_base_url: get_env(
+                "RABBITMQ_MANAGEMENT_BASE_URL",
+                "http://rabbitmq:15672",
+            ),
         }
     }
 

@@ -202,10 +202,10 @@ services:
     networks:
       - carbook-net
 
-  # --- Ampliaciones voluntarias ---
+  # --- Ampliaciones voluntarias (en --profile app desde CBK-27: web funcional obligatoria) ---
 
   audit-stream-service:
-    profiles: ["voluntary"]
+    profiles: ["app"]
     build:
       context: ./services/audit-stream-service
     depends_on:
@@ -224,6 +224,11 @@ services:
       RABBITMQ_USER: ${RABBITMQ_USER:-carbook_mq}
       RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:-CHANGE_ME_MQ}
       RABBITMQ_EXCHANGE: ${RABBITMQ_EXCHANGE:-carpool.events}
+      RIDES_BASE_URL: ${RIDES_BASE_URL:-http://rides-service:8081}
+      CONTRIBUTIONS_BASE_URL: ${CONTRIBUTIONS_BASE_URL:-http://contributions-service:8000}
+      ROUTE_MATCHER_HOST: ${ROUTE_MATCHER_HOST:-route-matcher-service}
+      ROUTE_MATCHER_PORT: ${ROUTE_MATCHER_PORT:-9090}
+      RABBITMQ_MANAGEMENT_BASE_URL: ${RABBITMQ_MANAGEMENT_BASE_URL:-http://rabbitmq:15672}
       OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-http://jaeger:4317}
     ports:
       - "8090:8090"
@@ -231,7 +236,7 @@ services:
       - carbook-net
 
   carbook-web:
-    profiles: ["voluntary"]
+    profiles: ["app"]
     build:
       context: ./services/carbook-web
     depends_on:

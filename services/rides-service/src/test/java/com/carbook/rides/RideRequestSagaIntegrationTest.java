@@ -257,4 +257,44 @@ class RideRequestSagaIntegrationTest {
         mockMvc.perform(get("/api/v1/ride-requests/{requestId}", UUID.randomUUID()))
                 .andExpect(status().isNotFound());
     }
+
+    @Test
+    void listAndSummaryExposePersistedHistoryFiltered() throws Exception {
+        UUID routeId = saveRoute(3, 3).getId();
+        rideRequestRepository.save(new RideRequestEntity(
+                UUID.randomUUID(), UUID.randomUUID(), routeId, "student-ana",
+                -0.221, -78.511, RideRequestStatus.CONFIRMED));
+        rideRequestRepository.save(new RideRequestEntity(
+                UUID.randomUUID(), UUID.randomUUID(), routeId, "student-ana",
+                -0.221, -78.511, RideRequestStatus.FAILED_VALIDATION));
+        rideRequestRepository.save(new RideRequestEntity(
+                UUID.randomUUID(), UUID.randomUUID(), routeId, "student-luis",
+                -0.221, -78.511, RideRequestStatus.SEAT_RESERVED));
+
+        mockMvc.perform(get("/api/v1/ride-requests")
+                        .param("passengerId", "student-ana"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$", is(org.hamcrest.Matchers.hasSize(2))))
+                .andExpect(jsonPath("$[0].passengerId", is("student-ana")))
+                .andExpect(jsonPath("$[1].passengerId", is("student-ana")));
+
+        mockMvc.perform(get("/api/v1/ride-requests")
+                        .param("status", "CONFIRMED"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$", is(org.hamcrest.Matchers.hasSize(1))))
+                .andExpect(jsonPath("$[0].status", is("CONFIRMED")));
+
+        mockMvc.perform(get("/api/v1/ride-requests/summary"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.confirmed", is(1)))
+                .andExpect(jsonPath("$.failedValidation", is(1)))
+                .andExpect(jsonPath("$.seatReserved", is(1)))
+                .andExpect(jsonPath("$.total", is(3)))
+                .andExpect(jsonPath("$.outboxPending").exists());
+
+        mockMvc.perform(get("/api/v1/ride-requests")
+                        .param("status", "NOPE"))
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.errors.status").exists());
+    }
 }
