@@ -1,0 +1,23 @@
+/* Tokens extraídas fielmente de docs/prototype/index.html (fuente de verdad visual). */
+:root {
+  --paper: #0b0c0e;
+  --outer: #17191e;
+  --card: #131417;
+  --card-hover: #181a1f;
+  --ink: #f4f1ea;
+  --ink-dim: #b5bac4;
+  --ink-faint: #9298a4;
+  --bone: #ece8df;
+  --bone-hover: #faf7f2;
+  --ink-on-bone: #0b0c0e;
+  --line: rgba(255, 255, 255, 0.12);
+  --line-ctrl: rgba(255, 255, 255, 0.24);
+  --accent-red: #f26b5b;
+  --accent-green: #4ade80;
+  --accent-amber: #facc15;
+  --f-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --f-mono: "IBM Plex Mono", "SFMono-Regular", Consolas, monospace;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --dock-h: 64px;
+  --microbar-h: 56px;
+}

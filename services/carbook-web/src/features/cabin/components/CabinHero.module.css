@@ -1,0 +1,64 @@
+.hero {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.heroStage {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.heroImg {
+  flex: 1;
+  max-width: 560px;
+  width: 100%;
+  height: 170px;
+  object-fit: contain;
+  margin: 0 auto;
+  display: block;
+}
+
+.navBtn {
+  background: var(--card-hover);
+  color: var(--ink);
+  border: 1px solid var(--line-ctrl);
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex: none;
+}
+
+.navBtn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.dots {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+}
+
+.dot {
+  width: 22px;
+  height: 4px;
+  border-radius: 2px;
+  border: 0;
+  background: var(--line);
+  cursor: pointer;
+  padding: 0;
+}
+
+.dotActive {
+  background: var(--bone);
+}

@@ -1,0 +1,29 @@
+.viewport {
+  position: fixed;
+  top: calc(var(--microbar-h) + 12px);
+  right: 16px;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: min(92vw, 380px);
+}
+
+.toast {
+  background: var(--card);
+  border: 1px solid var(--line-ctrl);
+  border-left: 3px solid var(--accent-green);
+  border-radius: 8px;
+  color: var(--ink);
+  font-size: 13px;
+  padding: 10px 14px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+}
+
+.error {
+  border-left-color: var(--accent-red);
+}
+
+.warn {
+  border-left-color: var(--accent-amber);
+}
