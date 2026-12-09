@@ -165,7 +165,11 @@ async fn stream_events(
         Err(_) => None,
     });
 
-    let stream = replay_stream.chain(live_stream);
+    // Comentario inicial: fuerza el envío inmediato de cabeceras SSE (sin esto,
+    // el primer byte sale recién con el primer evento o el keep-alive de 15 s
+    // y el navegador queda en "connecting" aunque la ruta sea correcta).
+    let initial = futures_util::stream::once(async { Ok(Event::default().comment("connected")) });
+    let stream = initial.chain(replay_stream).chain(live_stream);
     Sse::new(stream).keep_alive(
         KeepAlive::new()
             .interval(Duration::from_secs(15))
