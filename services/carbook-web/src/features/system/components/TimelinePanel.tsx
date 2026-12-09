@@ -80,6 +80,8 @@ export function TimelinePanel({ correlationId, onCorrelationChange, reloadTick }
               <span className={styles.feedMeta}>
                 {event.routingKey} · {event.sourceService} · {formatDateTime(event.receivedAt)} ·
                 event {shortId(event.eventId)}
+                {event.retryCount ? ` · reintentos ${event.retryCount}` : ""}
+                {event.xDeathCount ? ` · x-death ${event.xDeathCount}` : ""}
               </span>
             </li>
           ))}

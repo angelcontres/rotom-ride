@@ -194,7 +194,7 @@ Todos los endpoints externos se exponen a través de **`api-gateway` (`:8080`)**
 
 | Método y ruta | Uso | Códigos de respuesta |
 | :--- | :--- | :--- |
-| `GET /api/v1/audit/sagas/{correlationId}` | Devuelve la línea de tiempo ordenada de todos los eventos RabbitMQ capturados para una Saga. | `200 OK` |
+| `GET /api/v1/audit/sagas/{correlationId}` | Devuelve la línea de tiempo ordenada de todos los eventos RabbitMQ capturados para una Saga, con metadatos reales de reintentos por evento (`retryCount` desde el header `x-retry-count` y `xDeathCount` desde `x-death`; CBK-26). | `200 OK` |
 | `GET /api/v1/audit/stream` | Stream Server-Sent Events (`text/event-stream`) en tiempo real hacia la vista `Sistema` de CARBOOK. Cada evento lleva `id: <eventId>`; ante reconexión se acepta `Last-Event-ID` (cabecera o `?lastEventId=`) y se reproducen los eventos persistidos posteriores antes del broadcast en vivo. Keep-alive cada 15 s. | `200 OK (stream)` |
 | `GET /api/v1/monitoring/overview` | Monitoreo real (CBK-26/P15): salud+latencia de rides/contributions/route-matcher/rabbitmq/audit, conteos de Sagas vía rides-service y `messages_ready`/`unacknowledged`/DLQ vía RabbitMQ Management API. Cero datos simulados. | `200 OK` |
 

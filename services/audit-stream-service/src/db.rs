@@ -19,6 +19,14 @@ CREATE INDEX IF NOT EXISTS idx_saga_audit_correlation
     ON audit_schema.saga_audit_events (correlation_id, occurred_at ASC);
 "#;
     sqlx::raw_sql(ddl).execute(pool).await?;
+    // CBK-26: columnas de reintentos para volúmenes ya creados (idempotente).
+    sqlx::raw_sql(
+        "ALTER TABLE audit_schema.saga_audit_events \
+         ADD COLUMN IF NOT EXISTS retry_count BIGINT, \
+         ADD COLUMN IF NOT EXISTS x_death_count BIGINT;",
+    )
+    .execute(pool)
+    .await?;
     Ok(())
 }
 
@@ -26,8 +34,8 @@ pub async fn insert_event_idempotent(pool: &PgPool, event: &AuditEvent) -> Resul
     let res = sqlx::query(
         r#"
 INSERT INTO audit_schema.saga_audit_events
-    (event_id, correlation_id, event_type, routing_key, source_service, payload, occurred_at, received_at)
-VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+    (event_id, correlation_id, event_type, routing_key, source_service, payload, occurred_at, received_at, retry_count, x_death_count)
+VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
 ON CONFLICT (event_id) DO NOTHING
 "#,
     )
@@ -39,10 +47,38 @@ ON CONFLICT (event_id) DO NOTHING
     .bind(&event.payload)
     .bind(event.occurred_at)
     .bind(event.received_at)
+    .bind(event.retry_count)
+    .bind(event.x_death_count)
     .execute(pool)
     .await?;
 
     Ok(res.rows_affected() > 0)
+}
+
+/// CBK-26: las entregas repetidas por reintento traen el mismo eventId con
+/// `x-retry-count` mayor; se conserva el máximo observado sin duplicar el evento.
+pub async fn update_retry_metadata(
+    pool: &PgPool,
+    event_id: Uuid,
+    retry_count: Option<i64>,
+    x_death_count: Option<i64>,
+) -> Result<(), sqlx::Error> {
+    sqlx::query(
+        r#"
+UPDATE audit_schema.saga_audit_events
+SET retry_count = CASE WHEN $2 IS NULL THEN retry_count
+                       ELSE GREATEST(COALESCE(retry_count, 0), $2) END,
+    x_death_count = CASE WHEN $3 IS NULL THEN x_death_count
+                         ELSE GREATEST(COALESCE(x_death_count, 0), $3) END
+WHERE event_id = $1
+"#,
+    )
+    .bind(event_id)
+    .bind(retry_count)
+    .bind(x_death_count)
+    .execute(pool)
+    .await?;
+    Ok(())
 }
 
 pub async fn find_by_correlation_id(
@@ -51,7 +87,7 @@ pub async fn find_by_correlation_id(
 ) -> Result<Vec<AuditEvent>, sqlx::Error> {
     let rows = sqlx::query(
         r#"
-SELECT event_id, correlation_id, event_type, routing_key, source_service, payload, occurred_at, received_at
+SELECT event_id, correlation_id, event_type, routing_key, source_service, payload, occurred_at, received_at, retry_count, x_death_count
 FROM audit_schema.saga_audit_events
 WHERE correlation_id = $1
 ORDER BY occurred_at ASC, received_at ASC
@@ -74,6 +110,8 @@ fn row_to_event(row: sqlx::postgres::PgRow) -> AuditEvent {
         payload: row.get("payload"),
         occurred_at: row.get("occurred_at"),
         received_at: row.get("received_at"),
+        retry_count: row.get("retry_count"),
+        x_death_count: row.get("x_death_count"),
     }
 }
 
@@ -95,7 +133,7 @@ pub async fn find_after_event(
     };
     let rows = sqlx::query(
         r#"
-SELECT event_id, correlation_id, event_type, routing_key, source_service, payload, occurred_at, received_at
+SELECT event_id, correlation_id, event_type, routing_key, source_service, payload, occurred_at, received_at, retry_count, x_death_count
 FROM audit_schema.saga_audit_events
 WHERE received_at > $1
 ORDER BY received_at ASC

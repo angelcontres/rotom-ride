@@ -62,9 +62,20 @@ async fn consume_once(
         let delivery = delivery_res?;
         let routing_key = delivery.routing_key.as_str();
 
-        match parse_event(&delivery.data, routing_key) {
+        match parse_event(&delivery.data, routing_key, delivery.properties.headers().as_ref()) {
             Ok(event) => match db::insert_event_idempotent(pool, &event).await {
                 Ok(inserted) => {
+                    if !inserted {
+                        // Duplicado por reintento: conservar la metadata más reciente.
+                        db::update_retry_metadata(
+                            pool,
+                            event.event_id,
+                            event.retry_count,
+                            event.x_death_count,
+                        )
+                        .await
+                        .ok();
+                    }
                     delivery.ack(BasicAckOptions::default()).await?;
                     if inserted {
                         let _ = tx.send(event.clone());
