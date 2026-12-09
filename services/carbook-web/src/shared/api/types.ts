@@ -117,7 +117,7 @@ export interface ApiErrorBody {
   [key: string]: unknown;
 }
 
-/** Centro por defecto del mapa: el mismo del prototipo (Ambato, Ecuador). */
+/** Centro por defecto del mapa: el mismo del prototipo (Quito — Parque La Carolina, Ecuador). */
 export const MAP_CENTER: [number, number] = [-0.1845, -78.484];
 export const MAP_ZOOM = 13;
 

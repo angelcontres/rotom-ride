@@ -7,7 +7,7 @@ Consume las APIs reales vía `api-gateway` (`:8080`): Nginx hace de reverse prox
 | Vista | Pantalla | Contratos que consume |
 | :--- | :--- | :--- |
 | W01 | Cabina (pasajero) | `GET /api/v1/routes`, `POST /api/v1/ride-requests`, polling `GET /api/v1/ride-requests/{id}` |
-| W02 | Rutas en mapa | `GET /api/v1/routes` + clic en mapa (Leaflet/CartoDB Dark) |
+| W02 | Rutas en mapa | `GET /api/v1/routes` + clic en mapa (Leaflet/OpenStreetMap, sin API key; CARTO `dark_all` exige API key — ver `CarbookMap.tsx`) |
 | W03 | Publicar (conductor) | `POST /api/v1/routes` con `waypoints` |
 | W04 | Sistema | SSE `GET /api/v1/audit/stream`, `GET /api/v1/ride-requests/{id}`, `GET /api/v1/audit/sagas/{correlationId}` |
 

@@ -5,7 +5,12 @@ import { MAP_CENTER, MAP_ZOOM } from "../api/types";
 import styles from "./CarbookMap.module.css";
 
 /**
- * Componente de mapa encapsulado (skill react-frontend §2): Leaflet + CartoDB Dark.
+ * Componente de mapa encapsulado (skill react-frontend §2): Leaflet + tiles
+ * OpenStreetMap sin API key, oscurecidos por filtro CSS sobre el tile pane
+ * (ver CarbookMap.module.css) para conservar la estética cabina oscura.
+ * CARTO (`basemaps.cartocdn.com/dark_all`) ya no sirve como antes: responde
+ * HTTP 200 con una imagen placeholder con la marca de agua "API KEY REQUIRED"
+ * (verificado 2026-12-08), así que sin una api key de CARTO el mapa se veía gris.
  * Las páginas solo declaran marcadores/polilíneas y el handler de clic; nada de
  * lógica de Leaflet fuera de aquí.
  */
@@ -33,7 +38,7 @@ interface CarbookMapProps {
   ariaLabel: string;
 }
 
-const TILE_URL = "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png";
+const TILE_URL = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
 
 export function CarbookMap({ markers = [], polylines = [], onMapClick, center, ariaLabel }: CarbookMapProps) {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -51,8 +56,7 @@ export function CarbookMap({ markers = [], polylines = [], onMapClick, center, a
       MAP_ZOOM,
     );
     L.tileLayer(TILE_URL, {
-      attribution: "© OpenStreetMap contributors © CARTO",
-      subdomains: "abcd",
+      attribution: "© OpenStreetMap contributors",
       maxZoom: 19,
     }).addTo(map);
     layerRef.current = L.layerGroup().addTo(map);

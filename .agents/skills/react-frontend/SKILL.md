@@ -30,9 +30,19 @@ description: Convenciones de arquitectura, consumo de API, mapas y sistema de di
    - **Contraste:** respetar los ratios del prototipo (texto dim ~4.5:1, control
      >= 3:1); no bajar `--ink-dim`/`--line-ctrl` por estética.
 
-2. **Mapas (Leaflet + CartoDB Dark):**
-   - Base oscura `https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png`
-     (coincide con `docs/prototype/index.html`); `maxZoom: 19`.
+2. **Mapas (Leaflet + OpenStreetMap sin API key):**
+   - **No usar CARTO** (`basemaps.cartocdn.com/dark_all`): desde 2026 responde
+     `HTTP 200` con una imagen placeholder con la marca de agua
+     «API KEY REQUIRED» — el mapa se ve gris aunque la red parezca sana
+     (verificado 2026-12-08; una tesela real pesa ~33 KB, el placeholder ~2,5 KB).
+   - Base: `https://tile.openstreetmap.org/{z}/{x}/{y}.png` (sin API key,
+     atribución «© OpenStreetMap contributors» obligatoria); `maxZoom: 19`.
+     La estética oscura se conserva con un filtro CSS solo sobre el tile
+     pane (`.leaflet-tile-pane { filter: invert(90%) hue-rotate(180deg) … }`
+     en `CarbookMap.module.css`); marcadores/polilíneas/popups no se afectan.
+   - `docs/prototype/index.html`, `docs/wireframes/WIREFRAMES.md` y
+     `ADR-007` aún dicen «CartoDB Dark»: contradicción conocida y aceptada a
+     favor de este apartado por el problema de la API key; no reintroducirla.
    - `W02`: clic en el mapa fija el punto de bajada; colorear polilíneas dentro del
      radio de desvío y ordenar por cercanía.
    - `W03`: `Origen → waypoints → Destino`, trazado en vivo, cupos,
