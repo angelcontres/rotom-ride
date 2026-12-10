@@ -767,9 +767,9 @@
     <!-- SLIDE 04 · SAGA + OUTBOX EN VIVO (P01, P07, P08 · CARLOS) -->
     <section
       class="slide"
-      data-title="Demo Saga P01/P07"
+      data-title="Demo P01 / P07 / P08"
       data-act="ACTO 02 · CARLOS"
-      data-notes="Acto 2 (1:00–3:00 · Carlos): Haz clic en '1. Crear Ruta' y luego '2. P01 Ana (CONFIRMED)' para mostrar la Saga real en vivo. Luego '3. P07 Luis (Compensación)' para demostrar available_seats + 1 y CANCELLED_COMPENSATED."
+      data-notes="Acto 2 (1:00–3:00 · Carlos): Haz clic en '1. Crear Ruta' y '2. P01 Ana (CONFIRMED)'. Luego '3. P07 Luis (Compensación)'. Para P08: ejecuta 'docker compose --env-file .env.example --profile app stop rabbitmq', pulsa '4. P08 · Outbox (RMQ caído)' (ves 202 SEAT_RESERVED y outboxPending >= 1), y al ejecutar 'start rabbitmq' el OutboxDispatcher despacha a SENT y converge a CONFIRMED."
     >
       <div class="slide-inner">
         <div class="stage-2">
@@ -787,6 +787,8 @@
               <div class="spec-row"><span class="spec-k">Cupos disponibles</span><span class="spec-v" id="sagaSeatsLabel">–</span></div>
               <div class="spec-row"><span class="spec-k">Último correlationId</span><span class="spec-v" id="sagaCorrLabel">–</span></div>
               <div class="spec-row"><span class="spec-k">Estado final Saga</span><span class="spec-v" id="sagaStatusLabel">–</span></div>
+              <div class="spec-row"><span class="spec-k">RabbitMQ / Outbox PENDING</span><span class="spec-v" id="sagaOutboxLabel">–</span></div>
+              <div class="spec-row"><span class="spec-k">Comandos P08 (terminal)</span><span class="spec-v"><code>stop rabbitmq</code> / <code>start rabbitmq</code></span></div>
             </div>
           </div>
 
@@ -799,11 +801,13 @@
               <button class="chip-btn solid" id="btnCreateRoute">1. Crear Ruta (3 cupos)</button>
               <button class="chip-btn" id="btnRunP01">2. P01 · Ana (CONFIRMED)</button>
               <button class="chip-btn sun" id="btnRunP07">3. P07 · Luis (Compensación)</button>
+              <button class="chip-btn" id="btnRunP08">4. P08 · Outbox (RMQ caído)</button>
             </div>
             <pre class="console" id="sagaConsole"><span class="dim">// Listo para ejecutar contra el backend real vía api-gateway.
 // Paso 1: crea una ruta real en rides_schema.routes
 // Paso 2: solicita cupo con student-ana (P01 -> CONFIRMED)
-// Paso 3: solicita cupo con student-luis (P07 -> CANCELLED_COMPENSATED + cupo devuelto)</span></pre>
+// Paso 3: solicita cupo con student-luis (P07 -> CANCELLED_COMPENSATED + cupo devuelto)
+// Paso 4 (P08): detén rabbitmq, pulsa "4. P08", luego reinicia rabbitmq -> SENT -> CONFIRMED</span></pre>
           </aside>
         </div>
       </div>
@@ -1141,6 +1145,14 @@
             ? `<span class="pill ${goSvc.status === 'UP' ? 'ok' : 'sun'}">${goSvc.status} (${goSvc.latencyMs ?? 0} ms)</span>`
             : '–';
 
+          const rmqSvc = services.find((s) => s.name === 'rabbitmq');
+          const outPending = m.outboxPending ?? m.sagaSummary?.outboxPending ?? 0;
+          const outboxEl = document.getElementById('sagaOutboxLabel');
+          if (outboxEl) {
+            const rmqCls = rmqSvc?.status === 'UP' ? 'ok' : 'sun';
+            outboxEl.innerHTML = `<span class="pill ${rmqCls}">RMQ ${rmqSvc?.status ?? '?'}</span> · outboxPending: <strong>${outPending}</strong>`;
+          }
+
           document.getElementById('mConfirmed').textContent = m.sagaSummary?.confirmed ?? '–';
           document.getElementById('mCompensated').textContent = m.sagaSummary?.cancelledCompensated ?? '–';
           document.getElementById('mReady').textContent = m.queuesReady ?? '–';
@@ -1286,6 +1298,75 @@
       document.getElementById('btnRunP07').addEventListener('click', async (e) => {
         e.target.disabled = true;
         try { await runSingleRide('student-luis', 'P07'); } finally { e.target.disabled = false; }
+      });
+
+      document.getElementById('btnRunP08').addEventListener('click', async (e) => {
+        e.target.disabled = true;
+        sagaConsole.textContent = '[P08] Enviando POST /api/v1/ride-requests (student-ana) para validar Transactional Outbox...';
+        try {
+          const route = await ensureActiveRoute(1);
+          const r = await apiFetch('/ride-requests', {
+            method: 'POST',
+            body: JSON.stringify({
+              routeId: route.id,
+              passengerId: 'student-ana',
+              dropoffLat: -0.1815,
+              dropoffLng: -78.484863,
+              simulateTransientError: false,
+              simulatePermanentError: false,
+            }),
+          });
+          if (!r.ok) {
+            sagaConsole.textContent = `[P08] HTTP ${r.status}\n${JSON.stringify(r.body, null, 2)}`;
+            return;
+          }
+          const req = r.body;
+          document.getElementById('sagaCorrLabel').innerHTML = `<code>${req.correlationId.slice(0, 12)}…</code>`;
+          document.getElementById('corrLookupInput').value = req.correlationId;
+          document.getElementById('sagaStatusLabel').innerHTML = `<span class="pill warn">${req.status}</span>`;
+
+          await refreshOverview();
+          const mon = await apiFetch('/monitoring/overview');
+          const rmqStatus = mon.body?.services?.find((s) => s.name === 'rabbitmq')?.status || '?';
+          const outPending = mon.body?.outboxPending ?? mon.body?.sagaSummary?.outboxPending ?? '?';
+
+          sagaConsole.textContent =
+            `[P08] HTTP 202 Accepted (Outbox ACID)\n` +
+            `requestId:     ${req.requestId}\n` +
+            `correlationId: ${req.correlationId}\n` +
+            `status:        ${req.status} | RabbitMQ: ${rmqStatus} | outboxPending: ${outPending}\n\n` +
+            `Evento retenido en rides_schema.outbox_events (PENDING).\n` +
+            `Si RabbitMQ está detenido, ejecuta:\n` +
+            `  docker compose --env-file .env.example --profile app start rabbitmq\n` +
+            `Vigilando despacho automático hasta 90 s...`;
+
+          let finalReq = null;
+          for (let i = 0; i < 45; i++) {
+            await sleep(2000);
+            const check = await apiFetch(`/ride-requests/${req.requestId}`);
+            if (check.ok && check.body && ['CONFIRMED', 'CANCELLED_COMPENSATED', 'FAILED_VALIDATION'].includes(check.body.status)) {
+              finalReq = check.body;
+              break;
+            }
+          }
+
+          await refreshOverview();
+          const monAfter = await apiFetch('/monitoring/overview');
+          const rmqAfter = monAfter.body?.services?.find((s) => s.name === 'rabbitmq')?.status || '?';
+          const outAfter = monAfter.body?.outboxPending ?? monAfter.body?.sagaSummary?.outboxPending ?? 0;
+
+          if (finalReq) {
+            document.getElementById('sagaStatusLabel').innerHTML =
+              `<span class="pill ${finalReq.status === 'CONFIRMED' ? 'ok' : 'sun'}">${finalReq.status}</span>`;
+            sagaConsole.textContent +=
+              `\n\n✓ DESPACHO COMPLETADO\n` +
+              `→ RabbitMQ: ${rmqAfter} | outboxPending: ${outAfter} (SENT)\n` +
+              `→ ESTADO FINAL: ${finalReq.status}`;
+          } else {
+            sagaConsole.textContent += `\n\nTiempo de espera agotado (90 s); sigue en SEAT_RESERVED hasta que reinicies RabbitMQ.`;
+          }
+          refreshWallets();
+        } finally { e.target.disabled = false; }
       });
 
       // Slide 05 · Live P13, P05, P06
