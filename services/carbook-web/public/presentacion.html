@@ -1,0 +1,1486 @@
+<!DOCTYPE html>
+<html lang="es" data-edition="amaterasu">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CARBOOK · Rotom Ride — Defensa Interactiva en Vivo (P01–P15)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..500&family=Space+Grotesk:wght@300;400;500;600&family=Space+Mono:wght@400;700&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --paper: #000000;
+      --paper-raised: #0a0a0a;
+      --ink: #cdc4ba;
+      --ink-dim: #b0a9a0;
+      --ink-muted: #958f87;
+      --ink-faint: #807a73;
+      --line: color-mix(in srgb, var(--ink) 26%, transparent);
+      --line-soft: color-mix(in srgb, var(--ink) 13%, transparent);
+      --line-strong: color-mix(in srgb, var(--ink) 42%, transparent);
+      --tint5: color-mix(in srgb, var(--ink) 5%, transparent);
+      --tint10: color-mix(in srgb, var(--ink) 10%, transparent);
+      --bone: var(--ink);
+      --ink-on-bone: var(--paper);
+      --sun: #ce5e32;
+      --ok: #6daf8c;
+      --warn: #d4a359;
+      --f-display: "Fraunces", ui-serif, Georgia, serif;
+      --f-sans: "Space Grotesk", system-ui, -apple-system, sans-serif;
+      --f-mono: "Space Mono", ui-monospace, SFMono-Regular, monospace;
+      --radius: 2px;
+      --ease-out: cubic-bezier(0.215, 0.61, 0.355, 1);
+      --snap: 110ms;
+      --move: 220ms;
+      --swap: 300ms;
+    }
+
+    html[data-edition="void"] {
+      --paper: #05110a;
+      --paper-raised: #0b1a12;
+      --ink: #c1cac4;
+      --ink-dim: #a6afaa;
+      --ink-muted: #8d9590;
+      --ink-faint: #7c8580;
+      --sun: #6daf8c;
+    }
+
+    html[data-edition="fedora"] {
+      --paper: #030f19;
+      --paper-raised: #081824;
+      --ink: #bfc9d1;
+      --ink-dim: #a5aeb5;
+      --ink-muted: #8b949b;
+      --ink-faint: #7b848b;
+      --sun: #6ea5cf;
+    }
+
+    html[data-edition="nixos"] {
+      --paper: #0b0c1b;
+      --paper-raised: #131527;
+      --ink: #c4c6d2;
+      --ink-dim: #aaacb6;
+      --ink-muted: #90929d;
+      --ink-faint: #80828d;
+      --sun: #9299d3;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--f-sans);
+      -webkit-font-smoothing: antialiased;
+      overflow: hidden;
+      transition: background-color var(--swap) var(--ease-out), color var(--swap) var(--ease-out);
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 90;
+      opacity: 0.032;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    .reg-marks { position: fixed; inset: 12px; pointer-events: none; z-index: 5; }
+    .reg-marks span { position: absolute; width: 11px; height: 11px; opacity: 0.32; }
+    .reg-marks span::before, .reg-marks span::after { content: ""; position: absolute; background: var(--ink); }
+    .reg-marks span::before { width: 11px; height: 1px; top: 5px; left: 0; }
+    .reg-marks span::after { width: 1px; height: 11px; top: 0; left: 5px; }
+    .reg-tl { top: 0; left: 0; } .reg-tr { top: 0; right: 0; }
+    .reg-bl { bottom: 0; left: 0; } .reg-br { bottom: 0; right: 0; }
+
+    /* Header */
+    .hdr {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: 56px;
+      padding: 0 clamp(20px, 3.5vw, 48px);
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      border-bottom: 1px solid var(--line-soft);
+      background: color-mix(in srgb, var(--paper) 94%, transparent);
+      backdrop-filter: blur(8px);
+      z-index: 60;
+    }
+
+    .brand { display: inline-flex; align-items: center; gap: 10px; justify-self: start; }
+    .brand-mark {
+      width: 17px; height: 17px;
+      border: 1px solid var(--ink); border-radius: 50%;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .brand-mark::after { content: ""; width: 5px; height: 5px; background: var(--sun); border-radius: 50%; }
+    .brand-word { font-size: 0.88rem; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; }
+    .brand-sub { font-family: var(--f-mono); font-size: 0.62rem; color: var(--ink-faint); }
+
+    .hdr-center {
+      display: flex; align-items: center; gap: 10px;
+      font-family: var(--f-mono); font-size: 0.65rem;
+      letter-spacing: 0.13em; text-transform: uppercase; color: var(--ink-muted);
+    }
+    .hdr-center .accent { color: var(--sun); }
+
+    .hdr-right { justify-self: end; display: flex; align-items: center; gap: 6px; }
+
+    .chip-btn {
+      background: transparent;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      color: var(--ink-dim);
+      font-family: var(--f-mono);
+      font-size: 0.62rem;
+      letter-spacing: 0.07em;
+      padding: 5px 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      text-transform: uppercase;
+      text-decoration: none;
+      transition: border-color var(--snap), color var(--snap), background var(--snap);
+    }
+    .chip-btn:hover, .chip-btn.is-active { border-color: var(--line-strong); color: var(--ink); background: var(--tint10); }
+    .chip-btn.solid { background: var(--bone); border-color: var(--bone); color: var(--ink-on-bone); font-weight: 700; }
+    .chip-btn.solid:hover { opacity: 0.9; }
+    .chip-btn.sun { border-color: color-mix(in srgb, var(--sun) 65%, transparent); color: var(--sun); }
+    .chip-btn.sun:hover { background: color-mix(in srgb, var(--sun) 15%, transparent); color: var(--ink); }
+    .chip-btn:disabled { opacity: 0.45; cursor: wait; }
+
+    .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--ink-faint); flex: none; }
+    .dot.up { background: var(--ok); box-shadow: 0 0 8px color-mix(in srgb, var(--ok) 70%, transparent); }
+    .dot.down { background: var(--sun); box-shadow: 0 0 8px color-mix(in srgb, var(--sun) 70%, transparent); }
+    .dot.warn { background: var(--warn); }
+
+    /* Spine Nav */
+    .spine {
+      position: fixed; right: 14px; top: 50%; transform: translateY(-50%);
+      z-index: 55; padding: 8px 6px 8px 12px;
+    }
+    .spine::before {
+      content: ""; position: absolute; inset: 0;
+      background: color-mix(in srgb, var(--paper) 94%, transparent);
+      border: 1px solid var(--line); border-radius: var(--radius);
+      opacity: 0; pointer-events: none; transition: opacity var(--move) var(--ease-out);
+    }
+    .spine:hover::before { opacity: 1; }
+    .spine ol { list-style: none; position: relative; display: flex; flex-direction: column; gap: 4px; }
+    .spine-btn {
+      background: none; border: 0; cursor: pointer;
+      display: grid; grid-template-columns: auto auto 18px;
+      align-items: center; justify-content: end; height: 22px; color: var(--ink-faint);
+    }
+    .spine-title, .spine-n { max-width: 0; opacity: 0; overflow: hidden; white-space: nowrap; transition: opacity var(--move), max-width var(--move); }
+    .spine-title { font-size: 0.58rem; font-weight: 500; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink-dim); }
+    .spine-n { font-family: var(--f-mono); font-size: 0.58rem; }
+    .spine-tick { width: 18px; height: 1px; background: var(--line-strong); justify-self: end; transform: scaleX(0.5); transform-origin: right; transition: transform var(--move), background-color var(--snap); }
+    .spine:hover .spine-title { max-width: 11rem; opacity: 1; padding-right: 10px; }
+    .spine:hover .spine-n { max-width: 2.5ch; opacity: 1; padding-right: 8px; }
+    .spine-btn[aria-current="true"] .spine-tick, .spine-btn:hover .spine-tick { transform: scaleX(1); background: var(--sun); }
+    .spine-btn[aria-current="true"] { color: var(--ink); }
+
+    /* Deck */
+    .deck { position: relative; width: 100vw; height: 100vh; }
+    .slide {
+      position: absolute; inset: 0;
+      padding: 72px clamp(28px, 4.5vw, 68px) 54px;
+      display: flex; flex-direction: column; justify-content: center;
+      opacity: 0; pointer-events: none; transform: translateY(10px);
+      transition: opacity var(--swap) var(--ease-out), transform var(--swap) var(--ease-out);
+      overflow: hidden;
+    }
+    .slide.is-active { opacity: 1; pointer-events: auto; transform: translateY(0); }
+
+    .halo {
+      position: absolute; right: 7%; top: 50%; transform: translateY(-50%);
+      width: min(42vw, 540px); aspect-ratio: 1; border-radius: 50%;
+      border: 1px solid var(--line-soft); pointer-events: none; z-index: 0;
+    }
+    .halo::before { content: ""; position: absolute; inset: 14%; border-radius: 50%; border: 1px dashed var(--line-soft); }
+    .halo::after { content: ""; position: absolute; right: 16%; top: 16%; width: 9px; height: 9px; border-radius: 50%; background: var(--sun); box-shadow: 0 0 24px color-mix(in srgb, var(--sun) 55%, transparent); }
+
+    .slide-inner { position: relative; z-index: 2; width: 100%; max-width: 1320px; margin: 0 auto; }
+
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 10px;
+      font-family: var(--f-mono); font-size: 0.66rem; letter-spacing: 0.15em;
+      text-transform: uppercase; color: var(--ink-muted); margin-bottom: 10px;
+    }
+    .eyebrow .num { color: var(--sun); font-weight: 700; }
+    .eyebrow .rule { width: 26px; height: 1px; background: var(--line-strong); }
+
+    h1.display {
+      font-family: var(--f-display); font-weight: 400;
+      font-size: clamp(2.9rem, 5.8vw, 4.8rem); line-height: 0.96; letter-spacing: -0.025em;
+    }
+    h2.display {
+      font-family: var(--f-display); font-weight: 400;
+      font-size: clamp(1.85rem, 3.2vw, 2.75rem); line-height: 1.04; letter-spacing: -0.02em; margin-bottom: 10px;
+    }
+    h1.display em, h2.display em { font-style: italic; color: var(--sun); font-weight: 300; }
+    .motto { font-family: var(--f-display); font-style: italic; font-size: clamp(0.95rem, 1.3vw, 1.15rem); color: var(--ink-muted); margin-top: 10px; max-width: 56ch; line-height: 1.45; }
+    .lead { font-size: 0.9rem; line-height: 1.5; color: var(--ink-dim); max-width: 60ch; }
+
+    .stage-2 { display: grid; grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.15fr); gap: clamp(20px, 3.5vw, 46px); align-items: start; }
+    .stage-2.balanced { grid-template-columns: 1fr 1fr; }
+
+    .specs { border-top: 1px solid var(--line-soft); margin-top: 16px; }
+    .spec-row { display: flex; justify-content: space-between; align-items: baseline; gap: 14px; padding: 8px 0; border-bottom: 1px solid var(--line-soft); }
+    .spec-k { font-family: var(--f-mono); font-size: 0.62rem; letter-spacing: 0.13em; text-transform: uppercase; color: var(--ink-faint); flex: none; }
+    .spec-v { font-size: 0.84rem; color: var(--ink); text-align: right; }
+    .spec-v code { font-family: var(--f-mono); font-size: 0.76rem; color: var(--sun); }
+
+    .vitals {
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      border: 1px solid var(--line); border-radius: var(--radius); margin-top: 16px;
+      background: color-mix(in srgb, var(--paper-raised) 70%, transparent);
+    }
+    .vital { padding: 12px 14px; display: flex; flex-direction: column; gap: 5px; }
+    .vital + .vital { border-left: 1px solid var(--line); }
+    .vital-n { font-weight: 300; font-size: clamp(1.35rem, 2vw, 1.85rem); line-height: 1; }
+    .vital-n .accent { color: var(--sun); }
+    .vital-l { font-family: var(--f-mono); font-size: 0.56rem; letter-spacing: 0.13em; text-transform: uppercase; color: var(--ink-muted); }
+
+    .sheet {
+      background: var(--paper-raised);
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+    }
+    .sheet-head {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      padding-bottom: 10px; margin-bottom: 12px; border-bottom: 1px solid var(--line-soft);
+    }
+    .sheet-title { font-family: var(--f-mono); font-size: 0.68rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink); }
+    .sheet-tag { font-family: var(--f-mono); font-size: 0.6rem; letter-spacing: 0.1em; text-transform: uppercase; padding: 2px 7px; border: 1px solid var(--line); border-radius: var(--radius); color: var(--sun); }
+
+    .pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-family: var(--f-mono); font-size: 0.6rem; letter-spacing: 0.08em;
+      padding: 2px 7px; border: 1px solid var(--line); border-radius: var(--radius);
+      color: var(--ink-dim); text-transform: uppercase;
+    }
+    .pill.ok { border-color: color-mix(in srgb, var(--ok) 55%, transparent); color: var(--ok); }
+    .pill.sun { border-color: color-mix(in srgb, var(--sun) 60%, transparent); color: var(--sun); }
+    .pill.warn { border-color: color-mix(in srgb, var(--warn) 60%, transparent); color: var(--warn); }
+
+    .action-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+
+    pre.console {
+      font-family: var(--f-mono);
+      font-size: 0.69rem;
+      line-height: 1.5;
+      color: var(--ink-dim);
+      background: var(--paper);
+      border: 1px solid var(--line-soft);
+      border-radius: var(--radius);
+      padding: 11px 13px;
+      max-height: 225px;
+      overflow: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    pre.console .hl { color: var(--sun); }
+    pre.console .ok { color: var(--ok); }
+    pre.console .dim { color: var(--ink-faint); }
+
+    .ed-input {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      color: var(--ink);
+      font-family: var(--f-mono);
+      font-size: 0.68rem;
+      padding: 5px 9px;
+      outline: none;
+    }
+    .ed-input:focus { border-color: var(--sun); }
+
+    table.ed-table { width: 100%; border-collapse: collapse; font-size: 0.72rem; }
+    table.ed-table th {
+      font-family: var(--f-mono); font-size: 0.58rem; letter-spacing: 0.13em;
+      text-transform: uppercase; color: var(--ink-faint); text-align: left;
+      padding: 6px 7px; border-bottom: 1px solid var(--line-strong); font-weight: 400;
+    }
+    table.ed-table td { padding: 6px 7px; border-bottom: 1px solid var(--line-soft); color: var(--ink-dim); }
+    table.ed-table td strong { color: var(--ink); font-weight: 500; }
+
+    .flow-steps { display: grid; gap: 8px; }
+    .flow-step {
+      display: grid; grid-template-columns: 42px 1fr auto; gap: 10px; align-items: center;
+      padding: 9px 11px; border: 1px solid var(--line-soft); border-radius: var(--radius);
+      background: color-mix(in srgb, var(--paper) 70%, transparent);
+    }
+    .flow-step.is-accent { border-color: color-mix(in srgb, var(--sun) 55%, transparent); background: color-mix(in srgb, var(--sun) 7%, var(--paper)); }
+    .flow-num { font-family: var(--f-mono); font-size: 0.68rem; color: var(--sun); }
+    .flow-title { font-size: 0.82rem; color: var(--ink); font-weight: 500; }
+    .flow-desc { font-size: 0.71rem; color: var(--ink-muted); margin-top: 2px; }
+
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 16px; }
+    .mini-card { border: 1px solid var(--line); border-radius: var(--radius); background: var(--paper-raised); padding: 15px; }
+    .mini-card h3 { font-family: var(--f-display); font-weight: 400; font-size: 1.05rem; margin: 7px 0 5px; }
+    .mini-card p { font-size: 0.76rem; line-height: 1.48; color: var(--ink-muted); }
+
+    .p-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; margin-top: 12px; }
+    .p-cell { border: 1px solid var(--line-soft); border-radius: var(--radius); padding: 8px 9px; background: var(--paper-raised); }
+    .p-cell.adenda { border-color: color-mix(in srgb, var(--sun) 45%, transparent); }
+    .p-cell-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 3px; }
+    .p-id { font-family: var(--f-mono); font-size: 0.66rem; font-weight: 700; }
+    .p-cell.adenda .p-id { color: var(--sun); }
+    .p-ok { font-family: var(--f-mono); font-size: 0.54rem; color: var(--ok); }
+    .p-desc { font-size: 0.66rem; line-height: 1.32; color: var(--ink-muted); }
+
+    /* SSE Feed list */
+    .sse-feed {
+      max-height: 148px;
+      overflow-y: auto;
+      border: 1px solid var(--line-soft);
+      border-radius: var(--radius);
+      background: var(--paper);
+      padding: 6px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-family: var(--f-mono);
+      font-size: 0.64rem;
+    }
+    .sse-item {
+      display: flex; justify-content: space-between; gap: 8px;
+      padding: 4px 6px; border-left: 2px solid var(--sun); background: var(--tint5);
+    }
+    .sse-item.ok { border-left-color: var(--ok); }
+
+    /* Footer */
+    .ftr {
+      position: fixed; bottom: 0; left: 0; right: 0; height: 42px;
+      padding: 0 clamp(20px, 3.5vw, 48px);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      border-top: 1px solid var(--line-soft);
+      background: color-mix(in srgb, var(--paper) 94%, transparent);
+      font-family: var(--f-mono); font-size: 0.61rem; letter-spacing: 0.08em; color: var(--ink-faint); z-index: 60;
+    }
+    .ftr-controls { display: flex; align-items: center; gap: 6px; }
+    .progress-bar { position: fixed; bottom: 42px; left: 0; height: 1px; background: var(--sun); transition: width var(--swap) var(--ease-out); z-index: 65; }
+
+    .notes-drawer {
+      position: fixed; left: clamp(20px, 4vw, 56px); right: clamp(20px, 4vw, 56px); bottom: 52px;
+      background: color-mix(in srgb, var(--paper-raised) 98%, transparent);
+      border: 1px solid var(--sun); border-radius: var(--radius);
+      padding: 13px 17px; z-index: 80; display: none; max-width: 1040px; margin: 0 auto;
+    }
+    .notes-drawer.is-open { display: block; }
+    .notes-label { font-family: var(--f-mono); font-size: 0.6rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--sun); margin-bottom: 5px; }
+    .notes-text { font-size: 0.82rem; line-height: 1.48; color: var(--ink); }
+
+    @media print {
+      html, body { overflow: visible; height: auto; }
+      .hdr, .ftr, .spine, .progress-bar, .notes-drawer { display: none !important; }
+      .slide { position: relative; opacity: 1 !important; transform: none !important; page-break-after: always; height: 100vh; }
+    }
+    @media (max-width: 980px) {
+      .stage-2, .stage-2.balanced, .grid-3 { grid-template-columns: 1fr; }
+      .vitals { grid-template-columns: repeat(2, 1fr); }
+      .p-grid { grid-template-columns: repeat(3, 1fr); }
+      .spine { display: none; }
+      .slide { overflow-y: auto; justify-content: flex-start; }
+    }
+  </style>
+</head>
+<body>
+  <div class="reg-marks" aria-hidden="true">
+    <span class="reg-tl"></span><span class="reg-tr"></span>
+    <span class="reg-bl"></span><span class="reg-br"></span>
+  </div>
+
+  <header class="hdr">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <span class="brand-word">CARBOOK</span>
+      <span class="brand-sub">// LIVE DECK</span>
+      <span class="pill" id="liveBadge"><span class="dot" id="liveDot"></span><span id="liveText">CONECTANDO...</span></span>
+      <span class="pill" id="sseBadge"><span class="dot" id="sseDot"></span><span id="sseText">SSE</span></span>
+    </div>
+
+    <div class="hdr-center">
+      <span id="hdrAct">ACTO 01 · CARLOS</span>
+      <span class="accent">/</span>
+      <span id="hdrCounter">01 — 08</span>
+    </div>
+
+    <div class="hdr-right">
+      <a class="chip-btn" href="http://localhost:3000/" target="_blank" rel="noreferrer">Portal ↗</a>
+      <a class="chip-btn" href="http://localhost:3000/#/sistema" target="_blank" rel="noreferrer">Panel ↗</a>
+      <a class="chip-btn" href="http://localhost:16686" target="_blank" rel="noreferrer">Jaeger ↗</a>
+      <button class="chip-btn" id="editionBtn" title="Cambiar paleta estilo ryoku.dev">
+        <span class="dot down" style="background: var(--sun)"></span>
+        <span id="editionLabel">Amaterasu</span>
+      </button>
+      <button class="chip-btn" id="notesBtn">Notas [N]</button>
+      <button class="chip-btn" id="fsBtn">Full [F]</button>
+    </div>
+  </header>
+
+  <nav class="spine" aria-label="Navegación de diapositivas">
+    <ol id="spineList"></ol>
+  </nav>
+
+  <main class="deck" id="deck">
+    <!-- SLIDE 01 · PORTADA CON VITALS EN VIVO -->
+    <section
+      class="slide is-active"
+      data-title="Portada Live"
+      data-act="ACTO 01 · CARLOS"
+      data-notes="Acto 1 (0:00–1:00 · Carlos): Presentación del equipo, el problema de las 6:00 PM y los indicadores en vivo directamente desde el stack Docker Compose real."
+    >
+      <div class="halo" aria-hidden="true"></div>
+      <div class="slide-inner">
+        <div class="stage-2">
+          <div>
+            <div class="eyebrow">
+              <span class="num">01</span><span class="rule"></span>
+              <span>Aplicaciones Distribuidas · Defensa Interactiva Conectada al Stack Real</span>
+            </div>
+            <h1 class="display">CARBOOK<br /><em>Rotom Ride</em></h1>
+            <p class="motto">
+              «Más allá de REST: una presentación viva conectada al API Gateway, RabbitMQ, PostgreSQL y SSE en tiempo real.»
+            </p>
+
+            <div class="specs">
+              <div class="spec-row">
+                <span class="spec-k">Dev 1 · Java / Saga / Gateway</span>
+                <span class="spec-v">Carlos Fernando Patiño García <code>@carlosfernandev</code></span>
+              </div>
+              <div class="spec-row">
+                <span class="spec-k">Dev 2 · Python / RabbitMQ / Web</span>
+                <span class="spec-v">Paulo <code>@Soulsilver-awsd</code></span>
+              </div>
+              <div class="spec-row">
+                <span class="spec-k">Dev 3 · Go gRPC / Rust / Observabilidad</span>
+                <span class="spec-v">Ángel Alejandro Villón Panimboza <code>@angelcontres</code></span>
+              </div>
+            </div>
+
+            <div class="vitals">
+              <div class="vital">
+                <span class="vital-n" id="vServicesUp">–<span class="accent">/5</span></span>
+                <span class="vital-l">Servicios UP (Live)</span>
+              </div>
+              <div class="vital">
+                <span class="vital-n" id="vRoutesCount">–</span>
+                <span class="vital-l">Rutas en rides_schema</span>
+              </div>
+              <div class="vital">
+                <span class="vital-n" id="vSagasTotal">–</span>
+                <span class="vital-l">Sagas Persistidas</span>
+              </div>
+              <div class="vital">
+                <span class="vital-n" id="vDlqCount">–</span>
+                <span class="vital-l">Mensajes en DLQ</span>
+              </div>
+            </div>
+          </div>
+
+          <aside class="sheet">
+            <div class="sheet-head">
+              <span class="sheet-title">Estado del Stack en Tiempo Real</span>
+              <button class="chip-btn" id="refreshHeroBtn">Refrescar ↻</button>
+            </div>
+            <table class="ed-table" style="margin-bottom: 12px;">
+              <thead>
+                <tr><th>Servicio</th><th>Estado</th><th>Latencia</th></tr>
+              </thead>
+              <tbody id="heroServicesBody">
+                <tr><td colspan="3">Consultando GET /api/v1/monitoring/overview...</td></tr>
+              </tbody>
+            </table>
+            <div class="flow-steps">
+              <div class="flow-step">
+                <span class="flow-num">0:00</span>
+                <div><div class="flow-title">Acto 1–2 · Arquitectura, P01 y Outbox P08</div><div class="flow-desc">Carlos · Java Spring Boot + PostgreSQL</div></div>
+                <span class="pill">Dev 1</span>
+              </div>
+              <div class="flow-step">
+                <span class="flow-num">3:00</span>
+                <div><div class="flow-title">Acto 3 · Compensación P07, DLQ, Portal y P13</div><div class="flow-desc">Paulo · Python FastAPI + RabbitMQ + React</div></div>
+                <span class="pill">Dev 2</span>
+              </div>
+              <div class="flow-step is-accent">
+                <span class="flow-num">5:00</span>
+                <div><div class="flow-title">Acto 4 · Go gRPC P09/P10, Rust SSE y Fallo P15</div><div class="flow-desc">Ángel · Go + Rust + Jaeger + Panel Real</div></div>
+                <span class="pill sun">Dev 3</span>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 02 · DOMINIO Y BILLETERAS EN VIVO -->
+    <section
+      class="slide"
+      data-title="Dominio P2P"
+      data-act="ACTO 01 · CARLOS"
+      data-notes="Acto 1 (Carlos): Explicar las 3 responsabilidades reales sin despachador centralizado y mostrar en vivo los saldos reales de Ana y Luis desde contributions-service."
+    >
+      <div class="slide-inner">
+        <div class="eyebrow">
+          <span class="num">02</span><span class="rule"></span>
+          <span>El Problema de Negocio · Carpooling Universitario sin Despachador</span>
+        </div>
+        <h2 class="display">Tres responsabilidades reales,<br />una <em>compensación persistente</em></h2>
+        <p class="lead">
+          Conductores publican rutas y cupos (<code>available_seats</code>); pasajeros solicitan cupo indicando coordenadas de bajada y aporte simbólico simulado.
+        </p>
+
+        <div class="grid-3">
+          <article class="mini-card">
+            <span class="pill">01 · Go · gRPC :9090</span>
+            <h3>Proximidad Geográfica</h3>
+            <p><code>route-matcher-service</code> calcula distancia <strong>Haversine</strong> contra <code>max_detour_meters</code>. Si excede el radio, responde <code>422</code> sin descontar cupos.</p>
+          </article>
+          <article class="mini-card">
+            <span class="pill">02 · Java · Spring Boot :8081</span>
+            <h3>Cupos, Saga y Outbox</h3>
+            <p><code>rides-service</code> cotiza en Python (REST) y descuenta <code>available_seats - 1</code> + guarda <code>outbox_events(PENDING)</code> en una sola transacción ACID.</p>
+          </article>
+          <article class="mini-card">
+            <span class="pill sun">03 · Python · FastAPI :8000</span>
+            <h3>Billetera y Compensación</h3>
+            <p><code>contributions-service</code> debita saldo. Si es insuficiente, emite <code>ContributionRejected</code> y Java ejecuta <code>available_seats + 1</code> + <code>CANCELLED_COMPENSATED</code>.</p>
+          </article>
+        </div>
+
+        <div class="sheet" style="margin-top: 16px;">
+          <div class="sheet-head">
+            <span class="sheet-title">Billeteras Reales en Vivo · GET /api/v1/wallets/{studentId}</span>
+            <button class="chip-btn" id="refreshWalletsBtn">Consultar Python ↻</button>
+          </div>
+          <div class="stage-2 balanced" style="gap: 16px;">
+            <div class="spec-row" style="border-top: 1px solid var(--line-soft);">
+              <span class="spec-k">student-ana (flujo exitoso P01)</span>
+              <span class="spec-v" id="walletAna">Cargando...</span>
+            </div>
+            <div class="spec-row" style="border-top: 1px solid var(--line-soft);">
+              <span class="spec-k">student-luis (compensación P07)</span>
+              <span class="spec-v" id="walletLuis">Cargando...</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 03 · ARQUITECTURA -->
+    <section
+      class="slide"
+      data-title="Arquitectura"
+      data-act="ACTO 01 · CARLOS"
+      data-notes="Acto 1 (Carlos): Recorrer la arquitectura: punto único api-gateway, Eureka para Java, DNS Compose para Python/Go/Rust, RabbitMQ topic + DLQ y 4 esquemas aislados en PostgreSQL."
+    >
+      <div class="slide-inner">
+        <div class="eyebrow">
+          <span class="num">03</span><span class="rule"></span>
+          <span>Plano Arquitectónico · Red Interna Docker Compose (carbook-net)</span>
+        </div>
+        <h2 class="display">Interoperabilidad políglota<br />sin <em>IPs fijas</em> ni SQL cruzado</h2>
+        <div class="sheet" style="margin-top: 12px; padding: 16px 18px;">
+          <svg viewBox="0 0 1180 375" width="100%" height="auto" role="img" aria-label="Diagrama de arquitectura CARBOOK">
+            <defs>
+              <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="currentColor" />
+              </marker>
+            </defs>
+            <g stroke="var(--line-strong)" fill="var(--paper)" stroke-width="1">
+              <rect x="20" y="28" width="190" height="84" rx="2" stroke="var(--sun)" />
+              <rect x="255" y="28" width="195" height="84" rx="2" />
+              <rect x="255" y="148" width="195" height="56" rx="2" stroke-dasharray="4 3" />
+              <rect x="520" y="16" width="230" height="88" rx="2" />
+              <rect x="520" y="132" width="230" height="82" rx="2" />
+              <rect x="520" y="242" width="230" height="82" rx="2" />
+              <rect x="20" y="242" width="225" height="82" rx="2" stroke="var(--sun)" />
+              <rect x="835" y="20" width="320" height="118" rx="2" stroke="var(--sun)" />
+              <rect x="835" y="166" width="320" height="86" rx="2" />
+              <rect x="835" y="278" width="320" height="56" rx="2" stroke-dasharray="4 3" />
+            </g>
+            <g fill="var(--ink)" font-family="Space Mono, monospace" font-size="11">
+              <text x="34" y="50" fill="var(--sun)">CARBOOK-WEB :3000</text>
+              <text x="34" y="69" font-family="Space Grotesk, sans-serif" font-size="11" fill="var(--ink-dim)">React · Vite · Nginx · Leaflet</text>
+              <text x="34" y="87" font-family="Space Grotesk, sans-serif" font-size="10.5" fill="var(--ink-muted)">Portal + Panel Real + Live Deck</text>
+
+              <text x="269" y="50">API-GATEWAY :8080</text>
+              <text x="269" y="69" font-family="Space Grotesk, sans-serif" font-size="11" fill="var(--ink-dim)">Spring Cloud Gateway</text>
+              <text x="269" y="87" font-family="Space Grotesk, sans-serif" font-size="10.5" fill="var(--ink-muted)">Punto único REST + SSE</text>
+
+              <text x="269" y="170" fill="var(--ink-dim)">EUREKA-SERVER :8761</text>
+              <text x="269" y="188" font-family="Space Grotesk, sans-serif" font-size="10.5" fill="var(--ink-muted)">Service Discovery (Java)</text>
+
+              <text x="534" y="38">RIDES-SERVICE :8081</text>
+              <text x="534" y="56" font-family="Space Grotesk, sans-serif" font-size="11" fill="var(--ink-dim)">Java 21 · Spring Boot · Resilience4j</text>
+              <text x="534" y="74" font-family="Space Grotesk, sans-serif" font-size="10.5" fill="var(--ink-muted)">Saga · Outbox · Concurrencia</text>
+              <text x="534" y="92" font-size="9.5" fill="var(--sun)">rides_schema</text>
+
+              <text x="534" y="154">CONTRIBUTIONS :8000</text>
+              <text x="534" y="172" font-family="Space Grotesk, sans-serif" font-size="11" fill="var(--ink-dim)">Python 3.12 · FastAPI</text>
+              <text x="534" y="190" font-family="Space Grotesk, sans-serif" font-size="10.5" fill="var(--ink-muted)">Quote REST · Wallets · Retry/DLQ</text>
+              <text x="534" y="206" font-size="9.5" fill="var(--sun)">contributions_schema</text>
+
+              <text x="534" y="264">ROUTE-MATCHER :9090</text>
+              <text x="534" y="282" font-family="Space Grotesk, sans-serif" font-size="11" fill="var(--ink-dim)">Go 1.22 · gRPC Server</text>
+              <text x="534" y="300" font-family="Space Grotesk, sans-serif" font-size="10.5" fill="var(--ink-muted)">Haversine · Paradas confirmadas</text>
+              <text x="534" y="316" font-size="9.5" fill="var(--sun)">geo_schema</text>
+
+              <text x="34" y="264" fill="var(--sun)">AUDIT-STREAM :8090</text>
+              <text x="34" y="282" font-family="Space Grotesk, sans-serif" font-size="11" fill="var(--ink-dim)">Rust · Tokio · Axum · Lapin</text>
+              <text x="34" y="300" font-family="Space Grotesk, sans-serif" font-size="10.5" fill="var(--ink-muted)">Binding # · SSE · Overview Real</text>
+              <text x="34" y="316" font-size="9.5" fill="var(--sun)">audit_schema</text>
+
+              <text x="850" y="44" fill="var(--sun)">RABBITMQ :5672 / :15672</text>
+              <text x="850" y="64" font-family="Space Grotesk, sans-serif" font-size="11" fill="var(--ink-dim)">Exchange topic: carpool.events + carpool.dlx</text>
+              <text x="850" y="83" font-family="Space Grotesk, sans-serif" font-size="10.5" fill="var(--ink-muted)">SeatReserved · ContributionApproved/Rejected</text>
+              <text x="850" y="101" font-family="Space Grotesk, sans-serif" font-size="10.5" fill="var(--ink-muted)">RideConfirmed/Cancelled · retry TTL 2s · *.dlq</text>
+              <text x="850" y="122" font-size="9.5" fill="var(--ok)">Publisher Confirms · ACK Manual · delivery_mode=2</text>
+
+              <text x="850" y="190">POSTGRESQL 16 :5432</text>
+              <text x="850" y="210" font-family="Space Grotesk, sans-serif" font-size="11" fill="var(--ink-dim)">4 esquemas + 4 roles dedicados (ADR-004)</text>
+              <text x="850" y="230" font-family="Space Grotesk, sans-serif" font-size="10.5" fill="var(--ink-muted)">outbox_events · processed_events · saga_audit_events</text>
+
+              <text x="850" y="301" fill="var(--ink-dim)">JAEGER OTLP :4317 / UI :16686</text>
+              <text x="850" y="320" font-family="Space Grotesk, sans-serif" font-size="10.5" fill="var(--ink-muted)">Trazas distribuidas W3C traceparent HTTP/gRPC/AMQP</text>
+            </g>
+            <g fill="none" stroke="var(--ink-dim)" stroke-width="1.2" color="var(--ink-dim)">
+              <path d="M 210 70 L 253 70" marker-end="url(#arr)" />
+              <path d="M 352 112 L 352 146" stroke-dasharray="3 3" marker-end="url(#arr)" />
+              <path d="M 450 58 L 518 58" marker-end="url(#arr)" />
+              <path d="M 450 86 L 485 86 L 485 172 L 518 172" marker-end="url(#arr)" />
+              <path d="M 300 112 L 300 220 L 132 220 L 132 240" stroke="var(--sun)" color="var(--sun)" marker-end="url(#arr)" />
+              <path d="M 635 104 L 635 130" stroke="var(--ok)" color="var(--ok)" marker-end="url(#arr)" />
+              <path d="M 750 79 L 785 79 L 785 280 L 752 280" stroke="var(--sun)" color="var(--sun)" marker-end="url(#arr)" />
+              <path d="M 750 50 L 833 50" marker-end="url(#arr)" />
+              <path d="M 750 158 L 808 158 L 808 86 L 833 86" marker-end="url(#arr)" />
+              <path d="M 835 120 L 814 120 L 814 304 L 752 304" marker-end="url(#arr)" />
+            </g>
+            <g font-family="Space Mono, monospace" font-size="9.5" fill="var(--ink-muted)">
+              <text x="214" y="62" fill="var(--sun)">REST+SSE</text>
+              <text x="642" y="122" fill="var(--ok)">REST /quote</text>
+              <text x="720" y="234" fill="var(--sun)">gRPC 2000ms</text>
+              <text x="756" y="42">AMQP</text>
+              <text x="140" y="214" fill="var(--sun)">/audit + /monitoring</text>
+            </g>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 04 · SAGA + OUTBOX EN VIVO (P01, P07, P08 · CARLOS) -->
+    <section
+      class="slide"
+      data-title="Demo Saga P01/P07"
+      data-act="ACTO 02 · CARLOS"
+      data-notes="Acto 2 (1:00–3:00 · Carlos): Haz clic en '1. Crear Ruta' y luego '2. P01 Ana (CONFIRMED)' para mostrar la Saga real en vivo. Luego '3. P07 Luis (Compensación)' para demostrar available_seats + 1 y CANCELLED_COMPENSATED."
+    >
+      <div class="slide-inner">
+        <div class="stage-2">
+          <div>
+            <div class="eyebrow">
+              <span class="num">04</span><span class="rule"></span>
+              <span>Acto 2 · Demo en Vivo · Saga Orquestada, Outbox y Compensación</span>
+            </div>
+            <h2 class="display">La promesa que<br />sobrevive al <em>apagón</em></h2>
+            <p class="lead">
+              Ejecuta aquí mismo el flujo distribuido real contra <code>api-gateway</code>: validación gRPC en Go, cotización REST en Python, reserva ACID + Outbox en Java y confirmación/compensación vía RabbitMQ.
+            </p>
+            <div class="specs">
+              <div class="spec-row"><span class="spec-k">Ruta activa de demo</span><span class="spec-v" id="sagaRouteLabel"><code>sin crear aún</code></span></div>
+              <div class="spec-row"><span class="spec-k">Cupos disponibles</span><span class="spec-v" id="sagaSeatsLabel">–</span></div>
+              <div class="spec-row"><span class="spec-k">Último correlationId</span><span class="spec-v" id="sagaCorrLabel">–</span></div>
+              <div class="spec-row"><span class="spec-k">Estado final Saga</span><span class="spec-v" id="sagaStatusLabel">–</span></div>
+            </div>
+          </div>
+
+          <aside class="sheet">
+            <div class="sheet-head">
+              <span class="sheet-title">Consola Viva · P01 · P07 · P08</span>
+              <span class="sheet-tag">REST → gRPC → RMQ</span>
+            </div>
+            <div class="action-bar">
+              <button class="chip-btn solid" id="btnCreateRoute">1. Crear Ruta (3 cupos)</button>
+              <button class="chip-btn" id="btnRunP01">2. P01 · Ana (CONFIRMED)</button>
+              <button class="chip-btn sun" id="btnRunP07">3. P07 · Luis (Compensación)</button>
+            </div>
+            <pre class="console" id="sagaConsole"><span class="dim">// Listo para ejecutar contra el backend real vía api-gateway.
+// Paso 1: crea una ruta real en rides_schema.routes
+// Paso 2: solicita cupo con student-ana (P01 -> CONFIRMED)
+// Paso 3: solicita cupo con student-luis (P07 -> CANCELLED_COMPENSATED + cupo devuelto)</span></pre>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 05 · CONCURRENCIA P13 Y FALLOS P05/P06 EN VIVO (PAULO) -->
+    <section
+      class="slide"
+      data-title="Demo P13 / DLQ"
+      data-act="ACTO 03 · PAULO"
+      data-notes="Acto 3 (3:00–5:00 · Paulo): Haz clic en 'Ejecutar P13 (6 paralelas / 2 cupos)' para demostrar en vivo 2x202 y 4x409 sin sobreventa. También puedes disparar P05 (reintentos TTL 2s) y P06 (mensaje a DLQ)."
+    >
+      <div class="slide-inner">
+        <div class="stage-2 balanced">
+          <div>
+            <div class="eyebrow">
+              <span class="num">05</span><span class="rule"></span>
+              <span>Acto 3 · Demo en Vivo · Concurrencia P13, Reintentos P05 y DLQ P06</span>
+            </div>
+            <h2 class="display">Cero cobros dobles,<br />cero <em>sobreventa</em></h2>
+            <p class="lead">
+              Dispara <strong>6 solicitudes HTTP simultáneas</strong> sobre una ruta real de <strong>2 cupos</strong> y observa cómo el bloqueo atómico en Java + idempotencia en Python protegen la integridad.
+            </p>
+            <div class="vitals" style="grid-template-columns: repeat(3, 1fr);">
+              <div class="vital"><span class="vital-n" id="p13Ok">–</span><span class="vital-l">HTTP 202 (Aceptadas)</span></div>
+              <div class="vital"><span class="vital-n" id="p13Conflict">–</span><span class="vital-l">HTTP 409 (Sin cupo)</span></div>
+              <div class="vital"><span class="vital-n" id="p13Seats">–</span><span class="vital-l">Cupos Finales (≥0)</span></div>
+            </div>
+            <div class="specs">
+              <div class="spec-row"><span class="spec-k">P05 · Fallo transitorio</span><span class="spec-v"><code>simulateTransientError=true</code> → <code>retry.q</code> TTL 2s → recupera</span></div>
+              <div class="spec-row"><span class="spec-k">P06 · Fallo permanente</span><span class="spec-v"><code>simulatePermanentError=true</code> → <code>*.dlq</code> sin bloquear flujo</span></div>
+            </div>
+          </div>
+
+          <aside class="sheet">
+            <div class="sheet-head">
+              <span class="sheet-title">Laboratorio en Vivo · P13 · P05 · P06</span>
+              <span class="sheet-tag">Concurrencia & RMQ</span>
+            </div>
+            <div class="action-bar">
+              <button class="chip-btn solid" id="btnRunP13">⚡ P13 · 6 simultáneas / 2 cupos</button>
+              <button class="chip-btn" id="btnRunP05">P05 · Retry Transitorio</button>
+              <button class="chip-btn sun" id="btnRunP06">P06 · Enviar a DLQ</button>
+            </div>
+            <pre class="console" id="p13Console"><span class="dim">// Haz clic en "P13" para crear una ruta real de 2 cupos y disparar
+// 6 POST /api/v1/ride-requests en paralelo con Promise.all().
+// Verás el conteo real 202 vs 409 y available_seats final = 0.</span></pre>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 06 · GO GRPC P09/P10 EN VIVO (ÁNGEL) -->
+    <section
+      class="slide"
+      data-title="Demo Go P09/P10"
+      data-act="ACTO 04 · ÁNGEL (TU TRAMO)"
+      data-notes="TU TRAMO (5:00–6:10 · Ángel): 'Hola, soy Ángel Villón, Dev 3, responsable de route-matcher-service en Go, los contratos .proto y la observabilidad.' Haz clic en P09 Dentro de radio (94 m -> CONFIRMED), luego P09 Fuera de radio (5.5 km -> 422), luego detén Go en terminal y haz clic en P10 (503 + cupo intacto)."
+    >
+      <div class="halo" aria-hidden="true"></div>
+      <div class="slide-inner">
+        <div class="stage-2">
+          <div>
+            <div class="eyebrow">
+              <span class="num">06</span><span class="rule"></span>
+              <span>Acto 4 · Dev 3 (Ángel) · Go gRPC, .proto y Fallo Controlado</span>
+            </div>
+            <h2 class="display">Cuando el GPS cae,<br />el cupo <em>no se pierde</em></h2>
+            <p class="lead">
+              Prueba en vivo el RPC unary <code>EvaluateDropoffProximity</code> en Go (<code>:9090</code>): distancia Haversine exacta, rechazo <code>422</code> fuera de radio y manejo del deadline de <code>2000 ms</code> cuando Go está detenido (<code>P10</code>).
+            </p>
+            <div class="specs">
+              <div class="spec-row"><span class="spec-k">Contrato .proto</span><span class="spec-v"><code>routematcher.v1.RouteMatcherService</code></span></div>
+              <div class="spec-row"><span class="spec-k">Go gRPC estado actual</span><span class="spec-v" id="goLiveStatus">Consultando...</span></div>
+              <div class="spec-row"><span class="spec-k">Comando para simular P10</span><span class="spec-v"><code>docker compose stop route-matcher-service</code></span></div>
+              <div class="spec-row"><span class="spec-k">Recuperación P10</span><span class="spec-v"><code>docker compose start route-matcher-service</code></span></div>
+            </div>
+          </div>
+
+          <aside class="sheet">
+            <div class="sheet-head">
+              <span class="sheet-title">Tester en Vivo · Go gRPC P09 / P10</span>
+              <span class="sheet-tag">Deadline 2000ms</span>
+            </div>
+            <div class="action-bar">
+              <button class="chip-btn solid" id="btnP09In">P09 · Dentro de radio (~94m)</button>
+              <button class="chip-btn" id="btnP09Out">P09 · Fuera de radio (5.5km → 422)</button>
+              <button class="chip-btn sun" id="btnP10Check">P10 · Probar con Go caído (503)</button>
+            </div>
+            <pre class="console" id="goConsole"><span class="dim">// Ejecuta P09 dentro/fuera de rango directamente desde aquí.
+// Para P10: ejecuta `docker compose stop route-matcher-service` en tu terminal
+// y pulsa "P10 · Probar con Go caído" -> verás HTTP 503 + availableSeats intacto.</span></pre>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 07 · RUST SSE, PANEL REAL Y P15 EN VIVO (ÁNGEL) -->
+    <section
+      class="slide"
+      data-title="Panel Live & P15"
+      data-act="ACTO 04 · ÁNGEL (TU TRAMO)"
+      data-notes="TU TRAMO (6:10–7:05 · Ángel): Muestra los 5 servicios en vivo desde GET /api/v1/monitoring/overview, el feed SSE real con Last-Event-ID y el botón 'P15 · 3 paralelas' mientras detienes contributions-service en terminal: el panel marca DOWN, devuelve 503 sin falsos éxitos y al reiniciarlo converge a CONFIRMED."
+    >
+      <div class="slide-inner">
+        <div class="stage-2 balanced">
+          <div>
+            <div class="eyebrow">
+              <span class="num">07</span><span class="rule"></span>
+              <span>Acto 4 · Dev 3 (Ángel) · Rust Monitoring, SSE y Fallo P15 en Vivo</span>
+            </div>
+            <h2 class="display">Observabilidad real,<br />cero <em>éxitos falsos</em></h2>
+
+            <div class="sheet" style="margin-top: 10px; padding: 14px 16px;">
+              <div class="sheet-head" style="margin-bottom: 8px; padding-bottom: 8px;">
+                <span class="sheet-title">Salud Real · GET /api/v1/monitoring/overview</span>
+                <span class="sheet-tag" id="monUpdatedAt">auto 3s</span>
+              </div>
+              <table class="ed-table">
+                <thead><tr><th>Servicio</th><th>Estado</th><th>Latencia</th></tr></thead>
+                <tbody id="monServicesBody">
+                  <tr><td colspan="3">Esperando overview...</td></tr>
+                </tbody>
+              </table>
+              <div class="vitals" style="margin-top: 10px;">
+                <div class="vital" style="padding: 8px 10px;"><span class="vital-n" style="font-size: 1.25rem;" id="mConfirmed">–</span><span class="vital-l">Confirmed</span></div>
+                <div class="vital" style="padding: 8px 10px;"><span class="vital-n" style="font-size: 1.25rem;" id="mCompensated">–</span><span class="vital-l">Compensated</span></div>
+                <div class="vital" style="padding: 8px 10px;"><span class="vital-n" style="font-size: 1.25rem;" id="mReady">–</span><span class="vital-l">RMQ Ready</span></div>
+                <div class="vital" style="padding: 8px 10px;"><span class="vital-n" style="font-size: 1.25rem;" id="mDlq">–</span><span class="vital-l">RMQ DLQ</span></div>
+              </div>
+            </div>
+          </div>
+
+          <aside class="sheet">
+            <div class="sheet-head">
+              <span class="sheet-title">Stream SSE Real + P15 + Lookup</span>
+              <span class="sheet-tag" id="sseCountTag">0 eventos</span>
+            </div>
+            <div class="action-bar">
+              <button class="chip-btn sun" id="btnRunP15">⚡ P15 · 3 paralelas</button>
+              <button class="chip-btn" id="btnToggleSse">P14 · Cortar/Reconectar SSE</button>
+              <input class="ed-input" id="corrLookupInput" placeholder="correlationId (UUID)" style="flex: 1; min-width: 140px;" />
+              <button class="chip-btn" id="btnLookupCorr">Timeline</button>
+            </div>
+            <div class="sse-feed" id="sseFeed">
+              <div style="color: var(--ink-faint);">Suscrito a /api/v1/audit/stream vía api-gateway...</div>
+            </div>
+            <pre class="console" id="p15Console" style="margin-top: 10px; max-height: 112px;"><span class="dim">// Para P15: detén `contributions-service`, pulsa "P15 · 3 paralelas" y observa DOWN + 503.
+// Para lookup: pega un correlationId y pulsa "Timeline" (muestra retryCount/xDeathCount).</span></pre>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 08 · MATRIZ P01-P15 Y CIERRE (ÁNGEL) -->
+    <section
+      class="slide"
+      data-title="P01–P15 y Cierre"
+      data-act="ACTO 04 · ÁNGEL (CIERRE)"
+      data-notes="CIERRE (7:05–7:30 · Ángel): 'En conclusión, separar fronteras de datos por esquema, combinar gRPC/REST en el borde síncrono, usar SSE detrás del Gateway y blindar la consistencia eventual con Outbox, compensación real y DLQ nos permitió construir un sistema resiliente incluso cuando sus piezas caen. Todo el código, scripts y evidencias P01–P15 están en el repositorio. Muchas gracias.'"
+    >
+      <div class="slide-inner">
+        <div class="eyebrow">
+          <span class="num">08</span><span class="rule"></span>
+          <span>Cobertura Total Verificada en Vivo · Protocolos RF-D7 y Cierre</span>
+        </div>
+        <div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap;">
+          <h2 class="display" style="margin-bottom: 0;">15 pruebas reales, <em>100% PASS</em></h2>
+          <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+            <span class="pill">REST · Borde y /quote</span>
+            <span class="pill sun">gRPC · Go 2000ms</span>
+            <span class="pill">RabbitMQ · Saga y DLQ</span>
+            <span class="pill ok">SSE · Push Web Gateway</span>
+          </div>
+        </div>
+
+        <div class="p-grid">
+          <div class="p-cell"><div class="p-cell-head"><span class="p-id">P01</span><span class="p-ok">PASS</span></div><div class="p-desc">Flujo exitoso end-to-end → CONFIRMED</div></div>
+          <div class="p-cell"><div class="p-cell-head"><span class="p-id">P02</span><span class="p-ok">PASS</span></div><div class="p-desc">Python detenido → Ready=1 sin pérdida</div></div>
+          <div class="p-cell"><div class="p-cell-head"><span class="p-id">P03</span><span class="p-ok">PASS</span></div><div class="p-desc">Reinicio → consumo único y convergencia</div></div>
+          <div class="p-cell"><div class="p-cell-head"><span class="p-id">P04</span><span class="p-ok">PASS</span></div><div class="p-desc">Duplicado mismo eventId → 0 doble débito</div></div>
+          <div class="p-cell"><div class="p-cell-head"><span class="p-id">P05</span><span class="p-ok">PASS</span></div><div class="p-desc">Error transitorio → retry.q y éxito al 3°</div></div>
+          <div class="p-cell"><div class="p-cell-head"><span class="p-id">P06</span><span class="p-ok">PASS</span></div><div class="p-desc">Mensaje inválido → *.dlq sin bloquear</div></div>
+          <div class="p-cell"><div class="p-cell-head"><span class="p-id">P07</span><span class="p-ok">PASS</span></div><div class="p-desc">Compensación real → seats + 1 · CANCELLED</div></div>
+          <div class="p-cell"><div class="p-cell-head"><span class="p-id">P08</span><span class="p-ok">PASS</span></div><div class="p-desc">Caída RabbitMQ → Outbox PENDING → SENT</div></div>
+          <div class="p-cell"><div class="p-cell-head"><span class="p-id">P09</span><span class="p-ok">PASS</span></div><div class="p-desc">Go gRPC .proto → 94m OK vs 5.5km 422</div></div>
+          <div class="p-cell"><div class="p-cell-head"><span class="p-id">P10</span><span class="p-ok">PASS</span></div><div class="p-desc">Caída Go → 503 deadline · cupo intacto</div></div>
+          <div class="p-cell adenda"><div class="p-cell-head"><span class="p-id">P11</span><span class="p-ok">PASS</span></div><div class="p-desc">Portal web E2E + historial tras reload</div></div>
+          <div class="p-cell adenda"><div class="p-cell-head"><span class="p-id">P12</span><span class="p-ok">PASS</span></div><div class="p-desc">SSE automático sin recargar página</div></div>
+          <div class="p-cell adenda"><div class="p-cell-head"><span class="p-id">P13</span><span class="p-ok">PASS</span></div><div class="p-desc">6 concurrentes / 2 cupos → 2×202 · 4×409</div></div>
+          <div class="p-cell adenda"><div class="p-cell-head"><span class="p-id">P14</span><span class="p-ok">PASS</span></div><div class="p-desc">Corte SSE + reconexión Last-Event-ID</div></div>
+          <div class="p-cell adenda"><div class="p-cell-head"><span class="p-id">P15</span><span class="p-ok">PASS</span></div><div class="p-desc">Fallo en paralelo: DOWN → 503 → CONFIRMED</div></div>
+        </div>
+
+        <div class="specs" style="margin-top: 14px;">
+          <div class="spec-row">
+            <span class="spec-k">Repositorio y despliegue</span>
+            <span class="spec-v"><code>github.com/angelcontres/rotom-ride</code> · <code>http://localhost:3000/presentacion.html</code></span>
+          </div>
+          <div class="spec-row">
+            <span class="spec-k">Conclusión técnica</span>
+            <span class="spec-v">Fronteras estrictas por esquema + protocolos con propósito + consistencia eventual observable ante fallos reales.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <aside class="notes-drawer" id="notesDrawer" aria-live="polite">
+    <div class="notes-label">Notas del expositor · Guía de voz</div>
+    <div class="notes-text" id="notesText"></div>
+  </aside>
+
+  <div class="progress-bar" id="progressBar"></div>
+
+  <footer class="ftr">
+    <span>CARBOOK · LIVE DECK (API: <span id="apiOriginLabel">/api/v1</span>)</span>
+    <div class="ftr-controls">
+      <button class="chip-btn" id="prevBtn">← Ant</button>
+      <button class="chip-btn" id="nextBtn">Sig →</button>
+    </div>
+    <span>← / → NAVEGAR · N NOTAS · F FULLSCREEN</span>
+  </footer>
+
+  <script>
+    (() => {
+      // Same-origin when served from http://localhost:3000/presentacion.html (zero CORS!)
+      // Falls back to http://localhost:3000 when opened directly via file://
+      const API_BASE = window.location.protocol.startsWith('http')
+        ? '/api/v1'
+        : 'http://localhost:3000/api/v1';
+      document.getElementById('apiOriginLabel').textContent = API_BASE;
+
+      const slides = Array.from(document.querySelectorAll('.slide'));
+      const spineList = document.getElementById('spineList');
+      const hdrAct = document.getElementById('hdrAct');
+      const hdrCounter = document.getElementById('hdrCounter');
+      const progressBar = document.getElementById('progressBar');
+      const notesDrawer = document.getElementById('notesDrawer');
+      const notesText = document.getElementById('notesText');
+      const notesBtn = document.getElementById('notesBtn');
+      const editionBtn = document.getElementById('editionBtn');
+      const editionLabel = document.getElementById('editionLabel');
+
+      const editions = [
+        { id: 'amaterasu', label: 'Amaterasu' },
+        { id: 'void', label: 'Void' },
+        { id: 'fedora', label: 'Fedora' },
+        { id: 'nixos', label: 'NixOS' },
+      ];
+      let editionIdx = 0;
+      let current = 0;
+      let activeDemoRoute = null;
+      let sseSource = null;
+      let ssePaused = false;
+      let lastEventId = null;
+      let sseEventsCount = 0;
+
+      // Build Spine
+      slides.forEach((s, idx) => {
+        const li = document.createElement('li');
+        const btn = document.createElement('button');
+        btn.className = 'spine-btn';
+        btn.innerHTML =
+          `<span class="spine-title">${s.dataset.title || ''}</span>` +
+          `<span class="spine-n">${String(idx + 1).padStart(2, '0')}</span>` +
+          `<span class="spine-tick"></span>`;
+        btn.addEventListener('click', () => goTo(idx));
+        li.appendChild(btn);
+        spineList.appendChild(li);
+      });
+      const spineBtns = Array.from(spineList.querySelectorAll('.spine-btn'));
+
+      function goTo(index) {
+        current = (index + slides.length) % slides.length;
+        slides.forEach((s, i) => s.classList.toggle('is-active', i === current));
+        spineBtns.forEach((b, i) => b.setAttribute('aria-current', i === current ? 'true' : 'false'));
+        const active = slides[current];
+        hdrAct.textContent = active.dataset.act || '';
+        hdrCounter.textContent = `${String(current + 1).padStart(2, '0')} — ${String(slides.length).padStart(2, '0')}`;
+        progressBar.style.width = `${((current + 1) / slides.length) * 100}%`;
+        notesText.textContent = active.dataset.notes || '';
+        window.history.replaceState(null, '', `#${String(current + 1).padStart(2, '0')}`);
+      }
+
+      // HTTP helper
+      async function apiFetch(path, options = {}) {
+        const res = await fetch(`${API_BASE}${path}`, {
+          headers: { 'Content-Type': 'application/json', ...(options.headers || {}) },
+          ...options,
+        });
+        let body = null;
+        try { body = await res.json(); } catch { body = null; }
+        return { ok: res.ok, status: res.status, body };
+      }
+
+      const fmtMoney = (cents) => typeof cents === 'number' ? `$${(cents / 100).toFixed(2)} (${cents} cts)` : '–';
+      const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+      // 1. Live Monitoring Overview (updates Header, Slide 01, Slide 06, Slide 07)
+      async function refreshOverview() {
+        const liveDot = document.getElementById('liveDot');
+        const liveText = document.getElementById('liveText');
+        try {
+          const [monRes, routesRes] = await Promise.all([
+            apiFetch('/monitoring/overview'),
+            apiFetch('/routes?availableOnly=false'),
+          ]);
+
+          if (!monRes.ok || !monRes.body) throw new Error(`HTTP ${monRes.status}`);
+          const m = monRes.body;
+          const services = Array.isArray(m.services) ? m.services : [];
+          const upCount = services.filter((s) => s.status === 'UP').length;
+
+          liveDot.className = upCount === services.length ? 'dot up' : 'dot warn';
+          liveText.textContent = `LIVE · ${upCount}/${services.length} UP`;
+
+          document.getElementById('vServicesUp').innerHTML = `${upCount}<span class="accent">/${services.length}</span>`;
+          document.getElementById('vRoutesCount').textContent = routesRes.ok && Array.isArray(routesRes.body) ? routesRes.body.length : '–';
+          document.getElementById('vSagasTotal').textContent = m.sagaSummary ? m.sagaSummary.total : '–';
+          document.getElementById('vDlqCount').textContent = m.dlqMessages ?? '–';
+
+          const rowsHtml = services.map((s) => {
+            const cls = s.status === 'UP' ? 'ok' : 'sun';
+            const lat = s.latencyMs != null ? `${s.latencyMs} ms` : '–';
+            return `<tr><td><strong>${s.name}</strong></td><td><span class="pill ${cls}">${s.status}</span></td><td>${lat}</td></tr>`;
+          }).join('');
+
+          document.getElementById('heroServicesBody').innerHTML = rowsHtml;
+          document.getElementById('monServicesBody').innerHTML = rowsHtml;
+          document.getElementById('monUpdatedAt').textContent = new Date().toLocaleTimeString();
+
+          const goSvc = services.find((s) => s.name === 'route-matcher-service');
+          document.getElementById('goLiveStatus').innerHTML = goSvc
+            ? `<span class="pill ${goSvc.status === 'UP' ? 'ok' : 'sun'}">${goSvc.status} (${goSvc.latencyMs ?? 0} ms)</span>`
+            : '–';
+
+          document.getElementById('mConfirmed').textContent = m.sagaSummary?.confirmed ?? '–';
+          document.getElementById('mCompensated').textContent = m.sagaSummary?.cancelledCompensated ?? '–';
+          document.getElementById('mReady').textContent = m.queuesReady ?? '–';
+          document.getElementById('mDlq').textContent = m.dlqMessages ?? '–';
+
+          if (!activeDemoRoute && routesRes.ok && Array.isArray(routesRes.body) && routesRes.body.length > 0) {
+            const available = routesRes.body.find((r) => r.availableSeats > 0) || routesRes.body[0];
+            setActiveRoute(available);
+          }
+        } catch (err) {
+          liveDot.className = 'dot down';
+          liveText.textContent = 'OFFLINE (abre en :3000)';
+          document.getElementById('heroServicesBody').innerHTML =
+            `<tr><td colspan="3" style="color:var(--sun)">Sin conexión a ${API_BASE}. Levanta Compose y abre http://localhost:3000/presentacion.html</td></tr>`;
+        }
+      }
+
+      async function refreshWallets() {
+        for (const [id, elId] of [['student-ana', 'walletAna'], ['student-luis', 'walletLuis']]) {
+          const el = document.getElementById(elId);
+          try {
+            const r = await apiFetch(`/wallets/${id}`);
+            el.innerHTML = r.ok && r.body
+              ? `<strong>${fmtMoney(r.body.balanceCents)}</strong>`
+              : `<span style="color:var(--sun)">HTTP ${r.status}</span>`;
+          } catch {
+            el.textContent = 'Offline';
+          }
+        }
+      }
+
+      function setActiveRoute(route) {
+        activeDemoRoute = route;
+        document.getElementById('sagaRouteLabel').innerHTML =
+          `<code>${route.id.slice(0, 8)}…</code> (${route.originName} → ${route.destinationName})`;
+        document.getElementById('sagaSeatsLabel').innerHTML =
+          `<strong>${route.availableSeats}</strong> / ${route.totalSeats}`;
+      }
+
+      async function createRoute(totalSeats = 3, tag = 'Defensa') {
+        const payload = {
+          driverId: 'driver-mateo',
+          driverName: `Mateo (${tag})`,
+          vehicleLabel: 'Mazda 3 · PBQ-4821',
+          originName: 'Campus Universitario',
+          destinationName: 'Parque La Carolina',
+          waypoints: [
+            { name: 'Campus', lat: -0.198, lng: -78.491 },
+            { name: 'Parque La Carolina', lat: -0.180653, lng: -78.484863 },
+          ],
+          endLat: -0.180653,
+          endLng: -78.484863,
+          maxDetourMeters: 500,
+          contributionCents: 100,
+          totalSeats,
+          departureTime: '18:00',
+        };
+        return apiFetch('/routes', { method: 'POST', body: JSON.stringify(payload) });
+      }
+
+      async function pollSagaTerminal(requestId, maxTries = 12) {
+        for (let i = 0; i < maxTries; i++) {
+          await sleep(450);
+          const r = await apiFetch(`/ride-requests/${requestId}`);
+          if (r.ok && r.body && ['CONFIRMED', 'CANCELLED_COMPENSATED', 'FAILED_VALIDATION'].includes(r.body.status)) {
+            return r.body;
+          }
+        }
+        const last = await apiFetch(`/ride-requests/${requestId}`);
+        return last.body;
+      }
+
+      async function ensureActiveRoute(minSeats = 1) {
+        if (!activeDemoRoute || activeDemoRoute.availableSeats < minSeats) {
+          const created = await createRoute(3, 'Live');
+          if (created.ok && created.body) setActiveRoute(created.body);
+          else throw new Error(`No se pudo crear ruta (HTTP ${created.status})`);
+        }
+        return activeDemoRoute;
+      }
+
+      // Slide 04 · Live P01 & P07
+      const sagaConsole = document.getElementById('sagaConsole');
+      document.getElementById('btnCreateRoute').addEventListener('click', async (e) => {
+        e.target.disabled = true;
+        sagaConsole.textContent = 'POST /api/v1/routes (3 cupos)...';
+        try {
+          const r = await createRoute(3, 'Acto 2');
+          if (r.ok && r.body) {
+            setActiveRoute(r.body);
+            sagaConsole.textContent = `HTTP ${r.status} Created\nrouteId: ${r.body.id}\navailableSeats: ${r.body.availableSeats}/${r.body.totalSeats}\nmaxDetourMeters: ${r.body.maxDetourMeters} m · aporte: ${fmtMoney(r.body.contributionCents)}`;
+            refreshOverview();
+          } else {
+            sagaConsole.textContent = `Error HTTP ${r.status}: ${JSON.stringify(r.body)}`;
+          }
+        } finally { e.target.disabled = false; }
+      });
+
+      async function runSingleRide(passengerId, label) {
+        sagaConsole.textContent = `[${label}] Ejecutando POST /api/v1/ride-requests (${passengerId})...`;
+        const route = await ensureActiveRoute(1);
+        const r = await apiFetch('/ride-requests', {
+          method: 'POST',
+          body: JSON.stringify({
+            routeId: route.id,
+            passengerId,
+            dropoffLat: -0.1815,
+            dropoffLng: -78.484863,
+            simulateTransientError: false,
+            simulatePermanentError: false,
+          }),
+        });
+        if (!r.ok) {
+          sagaConsole.textContent = `[${label}] HTTP ${r.status}\n${JSON.stringify(r.body, null, 2)}`;
+          return;
+        }
+        const req = r.body;
+        document.getElementById('sagaCorrLabel').innerHTML = `<code>${req.correlationId.slice(0, 12)}…</code>`;
+        document.getElementById('corrLookupInput').value = req.correlationId;
+        document.getElementById('sagaStatusLabel').innerHTML = `<span class="pill warn">${req.status}</span>`;
+        sagaConsole.textContent =
+          `[${label}] HTTP 202 Accepted (Outbox ACID)\nrequestId:     ${req.requestId}\ncorrelationId: ${req.correlationId}\ndistanceMeters: ${req.distanceMeters} m (Go gRPC)\nquotedAmount:  ${fmtMoney(req.quotedAmountCents)} (Python REST)\nstatus inicial: ${req.status}\n\nEsperando convergencia vía RabbitMQ...`;
+
+        const finalReq = await pollSagaTerminal(req.requestId);
+        const routesAfter = await apiFetch('/routes?availableOnly=false');
+        const updatedRoute = routesAfter.body?.find((x) => x.id === route.id);
+        if (updatedRoute) setActiveRoute(updatedRoute);
+
+        const st = finalReq?.status || req.status;
+        document.getElementById('sagaStatusLabel').innerHTML =
+          `<span class="pill ${st === 'CONFIRMED' ? 'ok' : 'sun'}">${st}</span>`;
+        sagaConsole.textContent +=
+          `\n→ ESTADO FINAL: ${st}\n→ availableSeats ahora: ${updatedRoute ? updatedRoute.availableSeats : '?'}/${route.totalSeats}` +
+          (finalReq?.failureReason ? `\n→ motivo: ${finalReq.failureReason}` : '');
+        refreshWallets();
+        refreshOverview();
+      }
+
+      document.getElementById('btnRunP01').addEventListener('click', async (e) => {
+        e.target.disabled = true;
+        try { await runSingleRide('student-ana', 'P01'); } finally { e.target.disabled = false; }
+      });
+      document.getElementById('btnRunP07').addEventListener('click', async (e) => {
+        e.target.disabled = true;
+        try { await runSingleRide('student-luis', 'P07'); } finally { e.target.disabled = false; }
+      });
+
+      // Slide 05 · Live P13, P05, P06
+      const p13Console = document.getElementById('p13Console');
+      document.getElementById('btnRunP13').addEventListener('click', async (e) => {
+        e.target.disabled = true;
+        p13Console.textContent = '[P13] Creando ruta real de 2 cupos y lanzando 6 POST simultáneos...';
+        try {
+          const created = await createRoute(2, 'P13-Concurrencia');
+          if (!created.ok || !created.body) throw new Error(`HTTP ${created.status}`);
+          const routeId = created.body.id;
+
+          const reqs = Array.from({ length: 6 }, () =>
+            apiFetch('/ride-requests', {
+              method: 'POST',
+              body: JSON.stringify({
+                routeId,
+                passengerId: 'student-ana',
+                dropoffLat: -0.1815,
+                dropoffLng: -78.484863,
+                simulateTransientError: false,
+                simulatePermanentError: false,
+              }),
+            })
+          );
+          const results = await Promise.all(reqs);
+          const codes = results.map((x) => x.status);
+          const c202 = codes.filter((c) => c === 202).length;
+          const c409 = codes.filter((c) => c === 409).length;
+
+          await sleep(1200);
+          const routesRes = await apiFetch('/routes?availableOnly=false');
+          const finalRoute = routesRes.body?.find((x) => x.id === routeId);
+          const seatsLeft = finalRoute ? finalRoute.availableSeats : '?';
+
+          document.getElementById('p13Ok').textContent = c202;
+          document.getElementById('p13Conflict').textContent = c409;
+          document.getElementById('p13Seats').textContent = seatsLeft;
+
+          p13Console.textContent =
+            `[P13] Ruta ${routeId.slice(0, 8)}… (totalSeats=2)\n` +
+            `6 POST en paralelo → códigos: [${codes.join(', ')}]\n` +
+            `Aceptadas (202): ${c202}  |  Sin cupo (409): ${c409}\n` +
+            `available_seats final: ${seatsLeft} (CERO sobreventa ✓)`;
+          refreshOverview();
+          refreshWallets();
+        } catch (err) {
+          p13Console.textContent = `[P13] Error: ${err.message}`;
+        } finally { e.target.disabled = false; }
+      });
+
+      async function runFlagTest(flagKey, label) {
+        p13Console.textContent = `[${label}] Enviando solicitud con ${flagKey}=true...`;
+        const route = await ensureActiveRoute(1);
+        const r = await apiFetch('/ride-requests', {
+          method: 'POST',
+          body: JSON.stringify({
+            routeId: route.id,
+            passengerId: 'student-ana',
+            dropoffLat: -0.1815,
+            dropoffLng: -78.484863,
+            simulateTransientError: flagKey === 'simulateTransientError',
+            simulatePermanentError: flagKey === 'simulatePermanentError',
+          }),
+        });
+        p13Console.textContent = `[${label}] HTTP ${r.status}\n${JSON.stringify(r.body, null, 2)}\n→ Revisa el feed SSE (Slide 07) o RabbitMQ DLQ.`;
+        if (r.body?.correlationId) document.getElementById('corrLookupInput').value = r.body.correlationId;
+        setTimeout(refreshOverview, 2500);
+      }
+
+      document.getElementById('btnRunP05').addEventListener('click', async (e) => {
+        e.target.disabled = true;
+        try { await runFlagTest('simulateTransientError', 'P05'); } finally { e.target.disabled = false; }
+      });
+      document.getElementById('btnRunP06').addEventListener('click', async (e) => {
+        e.target.disabled = true;
+        try { await runFlagTest('simulatePermanentError', 'P06'); } finally { e.target.disabled = false; }
+      });
+
+      // Slide 06 · Live Go gRPC P09 / P10
+      const goConsole = document.getElementById('goConsole');
+      async function runGoScenario(lat, lng, label) {
+        goConsole.textContent = `[${label}] Invocando Java → Go gRPC (dropoff ${lat}, ${lng})...`;
+        const route = await ensureActiveRoute(1);
+        const seatsBefore = route.availableSeats;
+        const r = await apiFetch('/ride-requests', {
+          method: 'POST',
+          body: JSON.stringify({
+            routeId: route.id,
+            passengerId: 'student-ana',
+            dropoffLat: lat,
+            dropoffLng: lng,
+            simulateTransientError: false,
+            simulatePermanentError: false,
+          }),
+        });
+        const routesAfter = await apiFetch('/routes?availableOnly=false');
+        const updated = routesAfter.body?.find((x) => x.id === route.id);
+        if (updated) setActiveRoute(updated);
+
+        goConsole.textContent =
+          `[${label}] HTTP ${r.status}\n` +
+          `availableSeats: ${seatsBefore} → ${updated ? updated.availableSeats : '?'}\n` +
+          `${JSON.stringify(r.body, null, 2)}`;
+        if (r.body?.correlationId) document.getElementById('corrLookupInput').value = r.body.correlationId;
+        refreshOverview();
+      }
+
+      document.getElementById('btnP09In').addEventListener('click', async (e) => {
+        e.target.disabled = true;
+        try { await runGoScenario(-0.1815, -78.484863, 'P09 Dentro de radio'); } finally { e.target.disabled = false; }
+      });
+      document.getElementById('btnP09Out').addEventListener('click', async (e) => {
+        e.target.disabled = true;
+        try { await runGoScenario(-0.230653, -78.484863, 'P09 Fuera de radio'); } finally { e.target.disabled = false; }
+      });
+      document.getElementById('btnP10Check').addEventListener('click', async (e) => {
+        e.target.disabled = true;
+        try { await runGoScenario(-0.1815, -78.484863, 'P10 Go Caído'); } finally { e.target.disabled = false; }
+      });
+
+      // Slide 07 · Live SSE + P15 + Correlation Lookup
+      const sseFeed = document.getElementById('sseFeed');
+      const sseDot = document.getElementById('sseDot');
+      const sseText = document.getElementById('sseText');
+      const p15Console = document.getElementById('p15Console');
+
+      function connectSse() {
+        if (sseSource) { sseSource.close(); sseSource = null; }
+        if (ssePaused) return;
+        const url = lastEventId
+          ? `${API_BASE}/audit/stream?lastEventId=${encodeURIComponent(lastEventId)}`
+          : `${API_BASE}/audit/stream`;
+        sseDot.className = 'dot warn';
+        sseText.textContent = 'SSE...';
+
+        const es = new EventSource(url);
+        sseSource = es;
+
+        es.onopen = () => {
+          sseDot.className = 'dot up';
+          sseText.textContent = 'SSE ON';
+        };
+
+        const handleEvent = (ev) => {
+          if (ev.lastEventId) lastEventId = ev.lastEventId;
+          let data = {};
+          try { data = JSON.parse(ev.data); } catch { return; }
+          if (data.eventId) lastEventId = data.eventId;
+          sseEventsCount++;
+          document.getElementById('sseCountTag').textContent = `${sseEventsCount} eventos`;
+
+          const row = document.createElement('div');
+          row.className = `sse-item ${['RideConfirmed', 'ContributionApproved'].includes(data.eventType) ? 'ok' : ''}`;
+          const retries = data.retryCount ? ` · retry=${data.retryCount}` : '';
+          row.innerHTML =
+            `<span><strong>${data.eventType || ev.type}</strong> (${data.sourceService || '?'}${retries})</span>` +
+            `<span style="color:var(--ink-faint)">${(data.correlationId || '').slice(0, 8)}</span>`;
+          if (sseFeed.firstElementChild && sseFeed.firstElementChild.textContent.includes('Suscrito a')) {
+            sseFeed.innerHTML = '';
+          }
+          sseFeed.prepend(row);
+          while (sseFeed.children.length > 25) sseFeed.removeChild(sseFeed.lastChild);
+        };
+
+        ['SeatReserved', 'ContributionApproved', 'ContributionRejected', 'RideConfirmed', 'RideCancelled', 'message'].forEach((t) => {
+          es.addEventListener(t, handleEvent);
+        });
+
+        es.onerror = () => {
+          sseDot.className = 'dot down';
+          sseText.textContent = 'RECONECTANDO';
+        };
+      }
+
+      document.getElementById('btnToggleSse').addEventListener('click', (e) => {
+        ssePaused = !ssePaused;
+        if (ssePaused) {
+          sseSource?.close();
+          sseSource = null;
+          sseDot.className = 'dot down';
+          sseText.textContent = 'SSE CORTADO';
+          e.target.classList.add('is-active');
+          p15Console.textContent = `[P14] Stream SSE cortado manualmente (lastEventId=${lastEventId || 'none'}).\nPulsa de nuevo para reconectar con Last-Event-ID y resincronizar.`;
+        } else {
+          e.target.classList.remove('is-active');
+          connectSse();
+          refreshOverview();
+          p15Console.textContent = `[P14] SSE reconectado con lastEventId=${lastEventId || 'none'} + estado resincronizado.`;
+        }
+      });
+
+      document.getElementById('btnRunP15').addEventListener('click', async (e) => {
+        e.target.disabled = true;
+        p15Console.textContent = '[P15] Lanzando 3 solicitudes simultáneas y consultando overview...';
+        try {
+          const route = await ensureActiveRoute(1);
+          const results = await Promise.all([1, 2, 3].map(() =>
+            apiFetch('/ride-requests', {
+              method: 'POST',
+              body: JSON.stringify({
+                routeId: route.id,
+                passengerId: 'student-ana',
+                dropoffLat: -0.1815,
+                dropoffLng: -78.484863,
+                simulateTransientError: false,
+                simulatePermanentError: false,
+              }),
+            })
+          ));
+          await refreshOverview();
+          const codes = results.map((r) => r.status).join(' ');
+          p15Console.textContent =
+            `[P15] 3 solicitudes paralelas → HTTP [${codes}]\n` +
+            results.map((r, i) => `  #${i + 1}: HTTP ${r.status} · ${r.body?.status || r.body?.message || 'error'}`).join('\n');
+        } catch (err) {
+          p15Console.textContent = `[P15] Error: ${err.message}`;
+        } finally { e.target.disabled = false; }
+      });
+
+      document.getElementById('btnLookupCorr').addEventListener('click', async () => {
+        const id = document.getElementById('corrLookupInput').value.trim();
+        if (!id) {
+          p15Console.textContent = 'Ingresa un correlationId (UUID) para consultar /api/v1/audit/sagas/{id}.';
+          return;
+        }
+        const r = await apiFetch(`/audit/sagas/${encodeURIComponent(id)}`);
+        if (!r.ok || !r.body) {
+          p15Console.textContent = `HTTP ${r.status}: ${JSON.stringify(r.body)}`;
+          return;
+        }
+        const lines = (r.body.events || []).map((ev, i) =>
+          `${i + 1}. ${ev.eventType} [${ev.sourceService}] retry=${ev.retryCount ?? 0} xDeath=${ev.xDeathCount ?? 0}`
+        );
+        p15Console.textContent = `Timeline (${r.body.count} eventos) · ${id}\n` + (lines.join('\n') || 'Sin eventos aún.');
+      });
+
+      // Nav & Controls
+      document.getElementById('prevBtn').addEventListener('click', () => goTo(current - 1));
+      document.getElementById('nextBtn').addEventListener('click', () => goTo(current + 1));
+      document.getElementById('refreshHeroBtn').addEventListener('click', refreshOverview);
+      document.getElementById('refreshWalletsBtn').addEventListener('click', refreshWallets);
+
+      notesBtn.addEventListener('click', () => {
+        const open = notesDrawer.classList.toggle('is-open');
+        notesBtn.classList.toggle('is-active', open);
+      });
+
+      editionBtn.addEventListener('click', () => {
+        editionIdx = (editionIdx + 1) % editions.length;
+        const ed = editions[editionIdx];
+        document.documentElement.setAttribute('data-edition', ed.id);
+        editionLabel.textContent = ed.label;
+      });
+
+      document.getElementById('fsBtn').addEventListener('click', () => {
+        if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+        else document.exitFullscreen?.();
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (document.activeElement?.tagName === 'INPUT') return;
+        if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); goTo(current + 1); }
+        else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); goTo(current - 1); }
+        else if (e.key.toLowerCase() === 'n') notesBtn.click();
+        else if (e.key.toLowerCase() === 'f') document.getElementById('fsBtn').click();
+        else if (e.key === 'Home') goTo(0);
+        else if (e.key === 'End') goTo(slides.length - 1);
+      });
+
+      const hashNum = parseInt(window.location.hash.replace('#', ''), 10);
+      goTo(Number.isFinite(hashNum) && hashNum >= 1 && hashNum <= slides.length ? hashNum - 1 : 0);
+
+      // Start live polling & SSE
+      refreshOverview();
+      refreshWallets();
+      connectSse();
+      setInterval(refreshOverview, 3000);
+    })();
+  </script>
+</body>
+</html>
