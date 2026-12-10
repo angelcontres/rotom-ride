@@ -1183,10 +1183,10 @@
       async function createRoute(totalSeats = 3, tag = 'Defensa') {
         const payload = {
           driverId: 'driver-mateo',
-          driverName: `Mateo (${tag})`,
-          vehicleLabel: 'Mazda 3 · PBQ-4821',
+          driverName: 'Mateo Paredes',
+          vehicleLabel: 'Mazda 3 (PBQ-4821)',
           originName: 'Campus Universitario',
-          destinationName: 'Parque La Carolina',
+          destinationName: tag ? `Parque La Carolina (${tag})` : 'Parque La Carolina',
           waypoints: [
             { name: 'Campus', lat: -0.198, lng: -78.491 },
             { name: 'Parque La Carolina', lat: -0.180653, lng: -78.484863 },
