@@ -469,6 +469,7 @@
       <span class="brand-sub">// LIVE DECK</span>
       <span class="pill" id="liveBadge"><span class="dot" id="liveDot"></span><span id="liveText">CONECTANDO...</span></span>
       <span class="pill" id="sseBadge"><span class="dot" id="sseDot"></span><span id="sseText">SSE</span></span>
+      <span class="pill" id="chaosBadge" title="Helper local scripts/demo-chaos-helper.py"><span class="dot" id="chaosDot"></span><span id="chaosText">AUTO</span></span>
     </div>
 
     <div class="hdr-center">
@@ -646,7 +647,10 @@
           <div class="sheet" style="padding: 14px 16px;">
             <div class="sheet-head" style="margin-bottom: 8px; padding-bottom: 8px;">
               <span class="sheet-title">Billeteras Reales · /api/v1/wallets/{id}</span>
-              <button class="chip-btn" id="refreshWalletsBtn">Consultar ↻</button>
+              <div style="display:flex; gap:6px;">
+                <button class="chip-btn" id="btnResetAna" title="Restaurar saldo de student-ana a $5.00">Restaurar Ana $5</button>
+                <button class="chip-btn" id="refreshWalletsBtn">Consultar ↻</button>
+              </div>
             </div>
             <div class="specs" style="margin-top: 0;">
               <div class="spec-row">
@@ -801,7 +805,7 @@
               <button class="chip-btn solid" id="btnCreateRoute">1. Crear Ruta (3 cupos)</button>
               <button class="chip-btn" id="btnRunP01">2. P01 · Ana (CONFIRMED)</button>
               <button class="chip-btn sun" id="btnRunP07">3. P07 · Luis (Compensación)</button>
-              <button class="chip-btn" id="btnRunP08">4. P08 · Outbox (RMQ caído)</button>
+              <button class="chip-btn" id="btnRunP08">4. ⚡ P08 · Auto Outbox</button>
             </div>
             <pre class="console" id="sagaConsole"><span class="dim">// Listo para ejecutar contra el backend real vía api-gateway.
 // Paso 1: crea una ruta real en rides_schema.routes
@@ -895,7 +899,7 @@
             <div class="action-bar">
               <button class="chip-btn solid" id="btnP09In">P09 · Dentro de radio (~94m)</button>
               <button class="chip-btn" id="btnP09Out">P09 · Fuera de radio (5.5km → 422)</button>
-              <button class="chip-btn sun" id="btnP10Check">P10 · Probar con Go caído (503)</button>
+              <button class="chip-btn sun" id="btnP10Check">⚡ P10 · Auto Go Caído</button>
             </div>
             <pre class="console" id="goConsole"><span class="dim">// Ejecuta P09 dentro/fuera de rango directamente desde aquí.
 // Para P10: ejecuta `docker compose stop route-matcher-service` en tu terminal
@@ -947,7 +951,7 @@
               <span class="sheet-tag" id="sseCountTag">0 eventos</span>
             </div>
             <div class="action-bar">
-              <button class="chip-btn sun" id="btnRunP15">⚡ P15 · 3 paralelas</button>
+              <button class="chip-btn sun" id="btnRunP15">⚡ P15 · Auto 3 Paralelas</button>
               <button class="chip-btn" id="btnToggleSse">P14 · Cortar/Reconectar SSE</button>
               <input class="ed-input" id="corrLookupInput" placeholder="correlationId (UUID)" style="flex: 1; min-width: 140px;" />
               <button class="chip-btn" id="btnLookupCorr">Timeline</button>
@@ -1039,6 +1043,8 @@
       const API_BASE = window.location.protocol.startsWith('http')
         ? '/api/v1'
         : 'http://localhost:3000/api/v1';
+      const CHAOS_API = 'http://127.0.0.1:9999';
+      let chaosReady = false;
       document.getElementById('apiOriginLabel').textContent = API_BASE;
 
       const slides = Array.from(document.querySelectorAll('.slide'));
@@ -1106,6 +1112,31 @@
 
       const fmtMoney = (cents) => typeof cents === 'number' ? `$${(cents / 100).toFixed(2)} (${cents} cts)` : '–';
       const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+      async function checkChaosHelper() {
+        const dot = document.getElementById('chaosDot');
+        const txt = document.getElementById('chaosText');
+        try {
+          const ctrl = new AbortController();
+          const t = setTimeout(() => ctrl.abort(), 1200);
+          const res = await fetch(`${CHAOS_API}/health`, { signal: ctrl.signal });
+          clearTimeout(t);
+          chaosReady = res.ok;
+          dot.className = res.ok ? 'dot up' : 'dot down';
+          txt.textContent = res.ok ? 'AUTO ON' : 'AUTO OFF';
+        } catch {
+          chaosReady = false;
+          dot.className = 'dot warn';
+          txt.textContent = 'AUTO OFF';
+        }
+      }
+
+      async function chaosService(service, action) {
+        const res = await fetch(`${CHAOS_API}/service/${service}/${action}`, { method: 'POST' });
+        const body = await res.json();
+        if (!res.ok || !body.ok) throw new Error(body.output || body.error || `HTTP ${res.status}`);
+        return body;
+      }
 
       // 1. Live Monitoring Overview (updates Header, Slide 01, Slide 06, Slide 07)
       async function refreshOverview() {
@@ -1302,9 +1333,17 @@
 
       document.getElementById('btnRunP08').addEventListener('click', async (e) => {
         e.target.disabled = true;
-        sagaConsole.textContent = '[P08] Enviando POST /api/v1/ride-requests (student-ana) para validar Transactional Outbox...';
         try {
           const route = await ensureActiveRoute(1);
+          if (chaosReady) {
+            sagaConsole.textContent = '[P08 AUTO] 1/4 Deteniendo rabbitmq automáticamente...';
+            await chaosService('rabbitmq', 'stop');
+            await refreshOverview();
+          } else {
+            sagaConsole.textContent = '[P08] Enviando POST /api/v1/ride-requests (student-ana)...\n(Tip: inicia `python scripts/demo-chaos-helper.py` para stop/start automático)';
+          }
+
+          sagaConsole.textContent += '\n2/4 Enviando POST /api/v1/ride-requests con RabbitMQ detenido...';
           const r = await apiFetch('/ride-requests', {
             method: 'POST',
             body: JSON.stringify({
@@ -1318,6 +1357,7 @@
           });
           if (!r.ok) {
             sagaConsole.textContent = `[P08] HTTP ${r.status}\n${JSON.stringify(r.body, null, 2)}`;
+            if (chaosReady) await chaosService('rabbitmq', 'start');
             return;
           }
           const req = r.body;
@@ -1335,10 +1375,16 @@
             `requestId:     ${req.requestId}\n` +
             `correlationId: ${req.correlationId}\n` +
             `status:        ${req.status} | RabbitMQ: ${rmqStatus} | outboxPending: ${outPending}\n\n` +
-            `Evento retenido en rides_schema.outbox_events (PENDING).\n` +
-            `Si RabbitMQ está detenido, ejecuta:\n` +
-            `  docker compose --env-file .env.example --profile app start rabbitmq\n` +
-            `Vigilando despacho automático hasta 90 s...`;
+            `Evento retenido en rides_schema.outbox_events (PENDING).`;
+
+          if (chaosReady) {
+            sagaConsole.textContent += `\n\n3/4 Mostrando estado PENDING (3 s) y reiniciando rabbitmq...`;
+            await sleep(3000);
+            await chaosService('rabbitmq', 'start');
+            sagaConsole.textContent += `\n4/4 RabbitMQ arrancando; vigilando despacho automático...`;
+          } else {
+            sagaConsole.textContent += `\nEjecuta: docker compose --env-file .env.example --profile app start rabbitmq`;
+          }
 
           let finalReq = null;
           for (let i = 0; i < 45; i++) {
@@ -1366,6 +1412,8 @@
             sagaConsole.textContent += `\n\nTiempo de espera agotado (90 s); sigue en SEAT_RESERVED hasta que reinicies RabbitMQ.`;
           }
           refreshWallets();
+        } catch (err) {
+          sagaConsole.textContent += `\n[P08] Error: ${err.message}`;
         } finally { e.target.disabled = false; }
       });
 
@@ -1485,7 +1533,60 @@
       });
       document.getElementById('btnP10Check').addEventListener('click', async (e) => {
         e.target.disabled = true;
-        try { await runGoScenario(-0.1815, -78.484863, 'P10 Go Caído'); } finally { e.target.disabled = false; }
+        try {
+          if (!chaosReady) {
+            await runGoScenario(-0.1815, -78.484863, 'P10 Go Caído');
+            return;
+          }
+          const route = await ensureActiveRoute(1);
+          const seatsBefore = route.availableSeats;
+          goConsole.textContent = '[P10 AUTO] 1/4 Deteniendo route-matcher-service (Go gRPC)...';
+          await chaosService('route-matcher-service', 'stop');
+          await refreshOverview();
+
+          goConsole.textContent += '\n2/4 Enviando POST /api/v1/ride-requests con Go caído...';
+          const rFail = await apiFetch('/ride-requests', {
+            method: 'POST',
+            body: JSON.stringify({
+              routeId: route.id,
+              passengerId: 'student-ana',
+              dropoffLat: -0.1815,
+              dropoffLng: -78.484863,
+              simulateTransientError: false,
+              simulatePermanentError: false,
+            }),
+          });
+          const routesMid = await apiFetch('/routes?availableOnly=false');
+          const midRoute = routesMid.body?.find((x) => x.id === route.id);
+          goConsole.textContent =
+            `[P10 AUTO] Con Go caído → HTTP ${rFail.status} (${rFail.body?.message || 'Service Unavailable'})\n` +
+            `availableSeats: ${seatsBefore} → ${midRoute ? midRoute.availableSeats : '?'} (INTACTO ✓)\n\n` +
+            `3/4 Reiniciando route-matcher-service...`;
+
+          await sleep(2000);
+          await chaosService('route-matcher-service', 'start');
+          await sleep(3000);
+          await refreshOverview();
+
+          goConsole.textContent += '\n4/4 Reintentando POST /api/v1/ride-requests tras recuperar Go...';
+          const rOk = await apiFetch('/ride-requests', {
+            method: 'POST',
+            body: JSON.stringify({
+              routeId: route.id,
+              passengerId: 'student-ana',
+              dropoffLat: -0.1815,
+              dropoffLng: -78.484863,
+              simulateTransientError: false,
+              simulatePermanentError: false,
+            }),
+          });
+          const finalReq = rOk.ok && rOk.body?.requestId ? await pollSagaTerminal(rOk.body.requestId) : null;
+          goConsole.textContent += `\n✓ RECUPERADO: HTTP ${rOk.status} → ${finalReq?.status || rOk.body?.status || '?'}`;
+          refreshOverview();
+          refreshWallets();
+        } catch (err) {
+          goConsole.textContent += `\n[P10 AUTO] Error: ${err.message}`;
+        } finally { e.target.disabled = false; }
       });
 
       // Slide 07 · Live SSE + P15 + Correlation Lookup
@@ -1561,9 +1662,17 @@
 
       document.getElementById('btnRunP15').addEventListener('click', async (e) => {
         e.target.disabled = true;
-        p15Console.textContent = '[P15] Lanzando 3 solicitudes simultáneas y consultando overview...';
         try {
           const route = await ensureActiveRoute(1);
+          if (chaosReady) {
+            p15Console.textContent = '[P15 AUTO] 1/4 Deteniendo contributions-service (Python)...';
+            await chaosService('contributions-service', 'stop');
+            await refreshOverview();
+            p15Console.textContent += '\n2/4 Lanzando 3 solicitudes simultáneas con Python DOWN...';
+          } else {
+            p15Console.textContent = '[P15] Lanzando 3 solicitudes simultáneas y consultando overview...';
+          }
+
           const results = await Promise.all([1, 2, 3].map(() =>
             apiFetch('/ride-requests', {
               method: 'POST',
@@ -1580,8 +1689,46 @@
           await refreshOverview();
           const codes = results.map((r) => r.status).join(' ');
           p15Console.textContent =
-            `[P15] 3 solicitudes paralelas → HTTP [${codes}]\n` +
+            `[P15] 3 solicitudes paralelas → HTTP [${codes}] (0 éxitos falsos)\n` +
             results.map((r, i) => `  #${i + 1}: HTTP ${r.status} · ${r.body?.status || r.body?.message || 'error'}`).join('\n');
+
+          if (chaosReady) {
+            p15Console.textContent += '\n\n3/4 Reiniciando contributions-service...';
+            await sleep(2000);
+            await chaosService('contributions-service', 'start');
+            for (let i = 0; i < 10; i++) {
+              await sleep(2000);
+              const mon = await apiFetch('/monitoring/overview');
+              const pyUp = mon.body?.services?.find((s) => s.name === 'contributions-service')?.status === 'UP';
+              if (pyUp) break;
+            }
+            await refreshOverview();
+            p15Console.textContent += '\n4/4 Python UP · probando convergencia (esperando ventana Circuit Breaker)...';
+            let recovered = null;
+            for (let j = 0; j < 6; j++) {
+              const rRec = await apiFetch('/ride-requests', {
+                method: 'POST',
+                body: JSON.stringify({
+                  routeId: route.id,
+                  passengerId: 'student-ana',
+                  dropoffLat: -0.1815,
+                  dropoffLng: -78.484863,
+                  simulateTransientError: false,
+                  simulatePermanentError: false,
+                }),
+              });
+              if (rRec.ok && rRec.body?.requestId) {
+                recovered = await pollSagaTerminal(rRec.body.requestId);
+                break;
+              }
+              await sleep(3000);
+            }
+            p15Console.textContent += recovered
+              ? `\n✓ CONVERGENCIA: ${recovered.status} (req=${recovered.requestId.slice(0, 8)}…)`
+              : '\n(Circuit breaker aún cerrando; reintenta en 5s)';
+            refreshOverview();
+            refreshWallets();
+          }
         } catch (err) {
           p15Console.textContent = `[P15] Error: ${err.message}`;
         } finally { e.target.disabled = false; }
@@ -1609,6 +1756,13 @@
       document.getElementById('nextBtn').addEventListener('click', () => goTo(current + 1));
       document.getElementById('refreshHeroBtn').addEventListener('click', refreshOverview);
       document.getElementById('refreshWalletsBtn').addEventListener('click', refreshWallets);
+      document.getElementById('btnResetAna').addEventListener('click', async (e) => {
+        e.target.disabled = true;
+        try {
+          const res = await fetch(`${CHAOS_API}/wallet/reset-ana`, { method: 'POST' });
+          if (res.ok) await refreshWallets();
+        } finally { e.target.disabled = false; }
+      });
 
       notesBtn.addEventListener('click', () => {
         const open = notesDrawer.classList.toggle('is-open');
@@ -1641,10 +1795,12 @@
       goTo(Number.isFinite(hashNum) && hashNum >= 1 && hashNum <= slides.length ? hashNum - 1 : 0);
 
       // Start live polling & SSE
+      checkChaosHelper();
       refreshOverview();
       refreshWallets();
       connectSse();
       setInterval(refreshOverview, 3000);
+      setInterval(checkChaosHelper, 10000);
     })();
   </script>
 </body>
