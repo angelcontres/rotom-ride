@@ -206,8 +206,20 @@
       width: min(42vw, 540px); aspect-ratio: 1; border-radius: 50%;
       border: 1px solid var(--line-soft); pointer-events: none; z-index: 0;
     }
-    .halo::before { content: ""; position: absolute; inset: 14%; border-radius: 50%; border: 1px dashed var(--line-soft); }
-    .halo::after { content: ""; position: absolute; right: 16%; top: 16%; width: 9px; height: 9px; border-radius: 50%; background: var(--sun); box-shadow: 0 0 24px color-mix(in srgb, var(--sun) 55%, transparent); }
+    .halo::before { content: ""; position: absolute; inset: 14%; border-radius: 50%; border: 1px dashed var(--line-soft); animation: orbitSpin 45s linear infinite; }
+    .halo::after { content: ""; position: absolute; right: 16%; top: 16%; width: 9px; height: 9px; border-radius: 50%; background: var(--sun); box-shadow: 0 0 24px color-mix(in srgb, var(--sun) 55%, transparent); animation: sunPulse 3s ease-in-out infinite; }
+    @keyframes orbitSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    @keyframes sunPulse { 0%, 100% { transform: scale(1); opacity: 0.85; } 50% { transform: scale(1.35); opacity: 1; } }
+
+    @keyframes revealUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .slide.is-active .stagger-1 { animation: revealUp 480ms var(--ease-out) 40ms both; }
+    .slide.is-active .stagger-2 { animation: revealUp 520ms var(--ease-out) 110ms both; }
+    .slide.is-active .stagger-3 { animation: revealUp 540ms var(--ease-out) 180ms both; }
+    .slide.is-active .stagger-4 { animation: revealUp 560ms var(--ease-out) 250ms both; }
+    .slide.is-active .stagger-5 { animation: revealUp 580ms var(--ease-out) 320ms both; }
 
     .slide-inner { position: relative; z-index: 2; width: 100%; max-width: 1320px; margin: 0 auto; }
 
@@ -385,21 +397,80 @@
     .story-car-wrap img {
       display: block;
       width: 100%;
-      max-height: 98px;
+      max-height: 86px;
       object-fit: contain;
       filter: contrast(1.06) saturate(0.92);
+      transition: transform 900ms var(--ease-out);
+      will-change: transform;
     }
-    .contrast-bar {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-top: 10px;
+    .seat-pips {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .seat-pip {
+      width: 16px;
+      height: 6px;
+      border-radius: 1px;
+      border: 1px solid var(--line-strong);
+      background: transparent;
+      transition: background-color 320ms var(--ease-out), border-color 320ms var(--ease-out), transform 320ms var(--ease-out);
+    }
+    .seat-pip.confirmed { background: var(--ok); border-color: var(--ok); }
+    .seat-pip.reserved { background: var(--warn); border-color: var(--warn); transform: scaleY(1.25); }
+    .seat-pip.compensated { animation: seatRefund 650ms var(--ease-out); background: transparent; border-color: var(--sun); }
+    @keyframes seatRefund {
+      0% { background: var(--sun); transform: scale(1.25); }
+      100% { background: transparent; transform: scale(1); }
+    }
+    .story-track {
+      position: relative;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 8px;
+      padding-top: 6px;
+      font-family: var(--f-mono);
+      font-size: 0.54rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ink-faint);
+    }
+    .story-track::before {
+      content: "";
+      position: absolute;
+      left: 0; right: 0; top: 0;
+      height: 1px;
+      background: var(--line-soft);
+    }
+    .story-track-fill {
+      position: absolute;
+      left: 0; top: 0;
+      height: 1px;
+      width: 15%;
+      background: var(--sun);
+      transition: width 850ms var(--ease-out);
+    }
+    .flow-step[data-beat] { cursor: pointer; transition: border-color var(--move), background var(--move), transform var(--move); }
+    .flow-step.is-playing {
+      border-color: var(--sun);
+      background: color-mix(in srgb, var(--sun) 10%, var(--paper));
+      transform: translateX(3px);
     }
     .contrast-box {
       border: 1px solid var(--line-soft);
       border-radius: var(--radius);
       padding: 9px 10px;
       background: var(--paper);
+      transition: border-color var(--move), box-shadow var(--move);
+    }
+    .contrast-box.is-lit {
+      border-color: var(--sun);
+      box-shadow: 0 0 0 1px color-mix(in srgb, var(--sun) 25%, transparent);
+    }
+    .contrast-box.ok-box.is-lit {
+      border-color: var(--ok);
+      box-shadow: 0 0 0 1px color-mix(in srgb, var(--ok) 25%, transparent);
     }
     .contrast-box.ok-box {
       border-color: color-mix(in srgb, var(--ok) 45%, transparent);
@@ -482,6 +553,7 @@
       <a class="chip-btn" href="http://localhost:3000/" target="_blank" rel="noreferrer">Portal ↗</a>
       <a class="chip-btn" href="http://localhost:3000/#/sistema" target="_blank" rel="noreferrer">Panel ↗</a>
       <a class="chip-btn" href="http://localhost:16686" target="_blank" rel="noreferrer">Jaeger ↗</a>
+      <button class="chip-btn sun" id="btnResetAll" title="Truncar BD + purgar colas RMQ + restaurar Ana $5 / Luis $0.50">Reset Demo ↺</button>
       <button class="chip-btn" id="editionBtn" title="Cambiar paleta estilo ryoku.dev">
         <span class="dot down" style="background: var(--sun)"></span>
         <span id="editionLabel">Amaterasu</span>
@@ -507,16 +579,16 @@
       <div class="slide-inner">
         <div class="stage-2">
           <div>
-            <div class="eyebrow">
+            <div class="eyebrow stagger-1">
               <span class="num">01</span><span class="rule"></span>
               <span>18:00 · Saliendo de la Universidad · Reto Integrador + Adenda EP-07</span>
             </div>
-            <h1 class="display">De las 6 PM en el campus<br />a una <em>Saga indestructible</em></h1>
-            <p class="motto">
+            <h1 class="display stagger-2">De las 6 PM en el campus<br />a una <em>Saga indestructible</em></h1>
+            <p class="motto stagger-3">
               «Mateo publica su carro con 3 cupos rumbo al Parque La Carolina. Ana y Luis necesitan volver a casa. Si falla el cobro o cae el broker, ¿cómo evitar cupos fantasma o cobros sin asiento?»
             </p>
 
-            <div class="specs">
+            <div class="specs stagger-4">
               <div class="spec-row">
                 <span class="spec-k">Dev 1 · Java / Saga / Gateway</span>
                 <span class="spec-v">Carlos Fernando Patiño García <code>@carlosfernandev</code></span>
@@ -531,7 +603,7 @@
               </div>
             </div>
 
-            <div class="vitals">
+            <div class="vitals stagger-5">
               <div class="vital">
                 <span class="vital-n" id="vServicesUp">–<span class="accent">/5</span></span>
                 <span class="vital-l">Servicios UP (Live)</span>
@@ -551,32 +623,46 @@
             </div>
           </div>
 
-          <aside class="sheet">
+          <aside class="sheet stagger-4">
             <div class="sheet-head">
               <span class="sheet-title">Escena 01 · 18:00 · Campus → La Carolina</span>
-              <button class="chip-btn" id="refreshHeroBtn">Refrescar ↻</button>
+              <div style="display:flex; gap:6px;">
+                <button class="chip-btn" id="btnReplayStory" title="Reproducir historia animada">▶ Historia</button>
+                <button class="chip-btn" id="refreshHeroBtn">Refrescar ↻</button>
+              </div>
             </div>
 
             <div class="story-car-wrap">
               <div class="story-car-meta">
-                <span><strong>MAZDA 3 · P2P</strong> · SIN DESPACHADOR</span>
-                <span>3 CUPOS · $1.00 USD</span>
+                <span><strong>MAZDA 3 · P2P</strong> · <span id="storyStatusBadge">3 CUPOS LIBRES</span></span>
+                <div class="seat-pips" aria-label="Cupos">
+                  <span class="seat-pip" id="pip1"></span>
+                  <span class="seat-pip" id="pip2"></span>
+                  <span class="seat-pip" id="pip3"></span>
+                </div>
               </div>
-              <img src="/assets/car-side.png" alt="Vehículo CARBOOK" onerror="this.parentElement.style.display='none'" />
+              <img id="storyCarImg" src="/assets/car-side.png" alt="Vehículo CARBOOK" onerror="this.parentElement.style.display='none'" />
+              <div class="story-track">
+                <div class="story-track-fill" id="storyTrackFill"></div>
+                <span>Campus 18:00</span>
+                <span>Ana · 94m</span>
+                <span>Luis · $0.50</span>
+                <span>La Carolina</span>
+              </div>
             </div>
 
             <div class="flow-steps">
-              <div class="flow-step">
+              <div class="flow-step is-playing" data-beat="0">
                 <span class="flow-num">18:00</span>
                 <div><div class="flow-title">Mateo publica su ruta (3 cupos)</div><div class="flow-desc">Campus Universitario → Parque La Carolina · desvío máx. 500 m</div></div>
                 <span class="pill">Conductor</span>
               </div>
-              <div class="flow-step">
+              <div class="flow-step" data-beat="1">
                 <span class="flow-num">94 m</span>
                 <div><div class="flow-title">Ana ($5.00) solicita un cupo</div><div class="flow-desc">Go valida proximidad gRPC → Java Outbox → Python debita → CONFIRMED</div></div>
                 <span class="pill ok">P01</span>
               </div>
-              <div class="flow-step is-accent">
+              <div class="flow-step" data-beat="2">
                 <span class="flow-num">$0.50</span>
                 <div><div class="flow-title">Luis ($0.50) falla el cobro después</div><div class="flow-desc">Python rechaza → Java devuelve cupo (available_seats + 1) → CANCELLED</div></div>
                 <span class="pill sun">P07</span>
@@ -584,11 +670,11 @@
             </div>
 
             <div class="contrast-bar">
-              <div class="contrast-box">
+              <div class="contrast-box" id="storyContrastRest">
                 <div class="c-lbl">Solo REST síncrono</div>
                 <p>Falla el cobro o cae RabbitMQ → cupos fantasma o cobros sin asiento.</p>
               </div>
-              <div class="contrast-box ok-box">
+              <div class="contrast-box ok-box" id="storyContrastCarbook">
                 <div class="c-lbl">CARBOOK · Políglota</div>
                 <p>Java + Python + Go + RabbitMQ + 4 esquemas PG + Rust/Jaeger.</p>
               </div>
@@ -1795,10 +1881,104 @@
       goTo(Number.isFinite(hashNum) && hashNum >= 1 && hashNum <= slides.length ? hashNum - 1 : 0);
 
       // Start live polling & SSE
+      // Slide 01 Storyteller Animation (4 beats)
+      let storyStep = 0;
+      let storyTimer = null;
+      const storyBeats = Array.from(document.querySelectorAll('.flow-step[data-beat]'));
+
+      function playStoryBeat(step) {
+        storyStep = step % 4;
+        const carImg = document.getElementById('storyCarImg');
+        const fill = document.getElementById('storyTrackFill');
+        const badge = document.getElementById('storyStatusBadge');
+        const p1 = document.getElementById('pip1');
+        const p2 = document.getElementById('pip2');
+        const p3 = document.getElementById('pip3');
+        const cRest = document.getElementById('storyContrastRest');
+        const cCar = document.getElementById('storyContrastCarbook');
+
+        storyBeats.forEach((el, i) => el.classList.toggle('is-playing', i === storyStep));
+        cRest?.classList.toggle('is-lit', storyStep === 3);
+        cCar?.classList.toggle('is-lit', storyStep === 3);
+
+        [p1, p2, p3].forEach((p) => { if (p) p.className = 'seat-pip'; });
+
+        if (storyStep === 0) {
+          if (carImg) carImg.style.transform = 'translateX(-12%)';
+          if (fill) fill.style.width = '12%';
+          if (badge) badge.textContent = '3 CUPOS LIBRES';
+        } else if (storyStep === 1) {
+          if (carImg) carImg.style.transform = 'translateX(4%)';
+          if (fill) fill.style.width = '42%';
+          if (badge) badge.textContent = 'ANA CONFIRMED · 2 LIBRES';
+          if (p1) p1.classList.add('confirmed');
+        } else if (storyStep === 2) {
+          if (carImg) carImg.style.transform = 'translateX(14%)';
+          if (fill) fill.style.width = '72%';
+          if (badge) badge.textContent = 'LUIS COMPENSADO (+1 CUPO)';
+          if (p1) p1.classList.add('confirmed');
+          if (p2) p2.classList.add('compensated');
+        } else {
+          if (carImg) carImg.style.transform = 'translateX(22%)';
+          if (fill) fill.style.width = '100%';
+          if (badge) badge.textContent = 'SAGA CONSISTENTE · 0 FANTASMAS';
+          if (p1) p1.classList.add('confirmed');
+        }
+      }
+
+      function startStoryAuto() {
+        clearInterval(storyTimer);
+        playStoryBeat(0);
+        storyTimer = setInterval(() => {
+          if (current === 0) playStoryBeat(storyStep + 1);
+        }, 3600);
+      }
+
+      storyBeats.forEach((el) => {
+        el.addEventListener('click', () => {
+          clearInterval(storyTimer);
+          playStoryBeat(Number(el.dataset.beat || 0));
+        });
+      });
+
+      document.getElementById('btnReplayStory')?.addEventListener('click', startStoryAuto);
+
+      document.getElementById('btnResetAll')?.addEventListener('click', async (e) => {
+        const btn = e.target;
+        btn.disabled = true;
+        btn.textContent = 'Reseteando...';
+        try {
+          const res = await fetch(`${CHAOS_API}/demo/reset-all`, { method: 'POST' });
+          if (res.ok) {
+            activeDemoRoute = null;
+            sseEventsCount = 0;
+            lastEventId = null;
+            document.getElementById('sseCountTag').textContent = '0 eventos';
+            document.getElementById('sseFeed').innerHTML = '<div style="color: var(--ink-faint);">Entorno reseteado en cero limpio. Suscrito a /api/v1/audit/stream...</div>';
+            document.getElementById('sagaRouteLabel').innerHTML = '<code>sin crear aún</code>';
+            document.getElementById('sagaSeatsLabel').textContent = '–';
+            document.getElementById('sagaCorrLabel').textContent = '–';
+            document.getElementById('sagaStatusLabel').textContent = '–';
+            document.getElementById('p13Ok').textContent = '–';
+            document.getElementById('p13Conflict').textContent = '–';
+            document.getElementById('p13Seats').textContent = '–';
+            sagaConsole.textContent = '// Demo reseteada: 0 rutas, 0 sagas, 0 DLQ, Ana = $5.00, Luis = $0.50.';
+            p13Console.textContent = '// Listo para ejecutar P13 / P05 / P06.';
+            goConsole.textContent = '// Listo para ejecutar P09 / P10.';
+            p15Console.textContent = '// Listo para ejecutar P15 / lookup.';
+            await Promise.all([refreshOverview(), refreshWallets()]);
+          }
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Reset Demo ↺';
+        }
+      });
+
       checkChaosHelper();
       refreshOverview();
       refreshWallets();
       connectSse();
+      startStoryAuto();
       setInterval(refreshOverview, 3000);
       setInterval(checkChaosHelper, 10000);
     })();

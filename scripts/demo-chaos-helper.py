@@ -66,6 +66,67 @@ class ChaosHandler(BaseHTTPRequestHandler):
         self._send_json(404, {"error": "Not found"})
 
     def do_POST(self) -> None:
+        if self.path == "/demo/reset-all":
+            sql = (
+                "TRUNCATE TABLE "
+                "rides_schema.outbox_events, rides_schema.processed_events, rides_schema.ride_requests, rides_schema.routes, "
+                "contributions_schema.contributions, contributions_schema.processed_events, "
+                "geo_schema.proximity_evaluations, geo_schema.confirmed_dropoffs, geo_schema.processed_events, "
+                "audit_schema.saga_audit_events RESTART IDENTITY CASCADE; "
+                "UPDATE contributions_schema.student_wallets SET balance_cents = 500, updated_at = NOW() WHERE student_id = 'student-ana'; "
+                "UPDATE contributions_schema.student_wallets SET balance_cents = 50, updated_at = NOW() WHERE student_id = 'student-luis';"
+            )
+            pg_code, pg_out = run_cmd(
+                [
+                    "docker",
+                    "compose",
+                    "--env-file",
+                    ".env.example",
+                    "exec",
+                    "-T",
+                    "postgres",
+                    "psql",
+                    "-U",
+                    "postgres",
+                    "-d",
+                    "carbook",
+                    "-c",
+                    sql,
+                ],
+                timeout=60,
+            )
+            queues = [
+                "audit.all-events.dlq",
+                "contributions.seat-reserved.dlq",
+                "rides.contribution-results.dlq",
+                "geo.ride-lifecycle.dlq",
+                "contributions.seat-reserved.q",
+                "rides.contribution-results.q",
+                "geo.ride-lifecycle.q",
+                "audit.all-events.q",
+            ]
+            for q in queues:
+                run_cmd(
+                    [
+                        "docker",
+                        "compose",
+                        "--env-file",
+                        ".env.example",
+                        "exec",
+                        "-T",
+                        "rabbitmq",
+                        "rabbitmqctl",
+                        "purge_queue",
+                        q,
+                    ],
+                    timeout=15,
+                )
+            self._send_json(
+                200 if pg_code == 0 else 500,
+                {"ok": pg_code == 0, "exitCode": pg_code, "output": pg_out},
+            )
+            return
+
         if self.path == "/wallet/reset-ana":
             code, out = run_cmd(
                 [
