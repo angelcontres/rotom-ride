@@ -360,6 +360,66 @@
     }
     .sse-item.ok { border-left-color: var(--ok); }
 
+    /* Story Stage (Slide 01 · 18:00 Acto 1) */
+    .story-car-wrap {
+      position: relative;
+      border: 1px solid var(--line-soft);
+      border-radius: var(--radius);
+      background: radial-gradient(circle at 72% 55%, color-mix(in srgb, var(--sun) 12%, transparent), transparent 65%), var(--paper);
+      padding: 12px 14px 10px;
+      margin-bottom: 12px;
+      overflow: hidden;
+    }
+    .story-car-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--f-mono);
+      font-size: 0.58rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ink-faint);
+      margin-bottom: 6px;
+    }
+    .story-car-meta strong { color: var(--sun); font-weight: 700; }
+    .story-car-wrap img {
+      display: block;
+      width: 100%;
+      max-height: 98px;
+      object-fit: contain;
+      filter: contrast(1.06) saturate(0.92);
+    }
+    .contrast-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .contrast-box {
+      border: 1px solid var(--line-soft);
+      border-radius: var(--radius);
+      padding: 9px 10px;
+      background: var(--paper);
+    }
+    .contrast-box.ok-box {
+      border-color: color-mix(in srgb, var(--ok) 45%, transparent);
+      background: color-mix(in srgb, var(--ok) 6%, var(--paper));
+    }
+    .contrast-box .c-lbl {
+      font-family: var(--f-mono);
+      font-size: 0.56rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--sun);
+      margin-bottom: 3px;
+    }
+    .contrast-box.ok-box .c-lbl { color: var(--ok); }
+    .contrast-box p {
+      font-size: 0.7rem;
+      line-height: 1.35;
+      color: var(--ink-muted);
+    }
+
     /* Footer */
     .ftr {
       position: fixed; bottom: 0; left: 0; right: 0; height: 42px;
@@ -435,12 +495,12 @@
   </nav>
 
   <main class="deck" id="deck">
-    <!-- SLIDE 01 · PORTADA CON VITALS EN VIVO -->
+    <!-- SLIDE 01 · INTRO STORYTELLING (ACTO 1 · GUION OFICIAL) -->
     <section
       class="slide is-active"
-      data-title="Portada Live"
+      data-title="Intro 18:00"
       data-act="ACTO 01 · CARLOS"
-      data-notes="Acto 1 (0:00–1:00 · Carlos): Presentación del equipo, el problema de las 6:00 PM y los indicadores en vivo directamente desde el stack Docker Compose real."
+      data-notes="Acto 1 (0:00–1:00 · Carlos): 'Son las seis de la tarde saliendo de la universidad. Mateo publica su carro en CARBOOK con tres cupos libres rumbo al Parque La Carolina. Ana y Luis necesitan volver a casa. Si construyéramos esto como un monolito o encadenando peticiones REST síncronas, bastaría con que falle el cobro o se caiga el broker a mitad del camino para terminar con cupos fantasma o cobros sin asiento. Hola, soy Carlos Fernando Patiño, Dev 1 del equipo junto a Paulo y Ángel. Para resolver esto diseñamos CARBOOK más allá de REST: una arquitectura políglota con Java 21 como orquestador Saga, Python FastAPI para billeteras, Go con gRPC para proximidad geográfica, RabbitMQ como bus de eventos, cuatro esquemas PostgreSQL completamente aislados y trazabilidad distribuida en Rust y Jaeger.'"
     >
       <div class="halo" aria-hidden="true"></div>
       <div class="slide-inner">
@@ -448,11 +508,11 @@
           <div>
             <div class="eyebrow">
               <span class="num">01</span><span class="rule"></span>
-              <span>Aplicaciones Distribuidas · Defensa Interactiva Conectada al Stack Real</span>
+              <span>18:00 · Saliendo de la Universidad · Reto Integrador + Adenda EP-07</span>
             </div>
-            <h1 class="display">CARBOOK<br /><em>Rotom Ride</em></h1>
+            <h1 class="display">De las 6 PM en el campus<br />a una <em>Saga indestructible</em></h1>
             <p class="motto">
-              «Más allá de REST: una presentación viva conectada al API Gateway, RabbitMQ, PostgreSQL y SSE en tiempo real.»
+              «Mateo publica su carro con 3 cupos rumbo al Parque La Carolina. Ana y Luis necesitan volver a casa. Si falla el cobro o cae el broker, ¿cómo evitar cupos fantasma o cobros sin asiento?»
             </p>
 
             <div class="specs">
@@ -492,32 +552,44 @@
 
           <aside class="sheet">
             <div class="sheet-head">
-              <span class="sheet-title">Estado del Stack en Tiempo Real</span>
+              <span class="sheet-title">Escena 01 · 18:00 · Campus → La Carolina</span>
               <button class="chip-btn" id="refreshHeroBtn">Refrescar ↻</button>
             </div>
-            <table class="ed-table" style="margin-bottom: 12px;">
-              <thead>
-                <tr><th>Servicio</th><th>Estado</th><th>Latencia</th></tr>
-              </thead>
-              <tbody id="heroServicesBody">
-                <tr><td colspan="3">Consultando GET /api/v1/monitoring/overview...</td></tr>
-              </tbody>
-            </table>
+
+            <div class="story-car-wrap">
+              <div class="story-car-meta">
+                <span><strong>MAZDA 3 · P2P</strong> · SIN DESPACHADOR</span>
+                <span>3 CUPOS · $1.00 USD</span>
+              </div>
+              <img src="/assets/car-side.png" alt="Vehículo CARBOOK" onerror="this.parentElement.style.display='none'" />
+            </div>
+
             <div class="flow-steps">
               <div class="flow-step">
-                <span class="flow-num">0:00</span>
-                <div><div class="flow-title">Acto 1–2 · Arquitectura, P01 y Outbox P08</div><div class="flow-desc">Carlos · Java Spring Boot + PostgreSQL</div></div>
-                <span class="pill">Dev 1</span>
+                <span class="flow-num">18:00</span>
+                <div><div class="flow-title">Mateo publica su ruta (3 cupos)</div><div class="flow-desc">Campus Universitario → Parque La Carolina · desvío máx. 500 m</div></div>
+                <span class="pill">Conductor</span>
               </div>
               <div class="flow-step">
-                <span class="flow-num">3:00</span>
-                <div><div class="flow-title">Acto 3 · Compensación P07, DLQ, Portal y P13</div><div class="flow-desc">Paulo · Python FastAPI + RabbitMQ + React</div></div>
-                <span class="pill">Dev 2</span>
+                <span class="flow-num">94 m</span>
+                <div><div class="flow-title">Ana ($5.00) solicita un cupo</div><div class="flow-desc">Go valida proximidad gRPC → Java Outbox → Python debita → CONFIRMED</div></div>
+                <span class="pill ok">P01</span>
               </div>
               <div class="flow-step is-accent">
-                <span class="flow-num">5:00</span>
-                <div><div class="flow-title">Acto 4 · Go gRPC P09/P10, Rust SSE y Fallo P15</div><div class="flow-desc">Ángel · Go + Rust + Jaeger + Panel Real</div></div>
-                <span class="pill sun">Dev 3</span>
+                <span class="flow-num">$0.50</span>
+                <div><div class="flow-title">Luis ($0.50) falla el cobro después</div><div class="flow-desc">Python rechaza → Java devuelve cupo (available_seats + 1) → CANCELLED</div></div>
+                <span class="pill sun">P07</span>
+              </div>
+            </div>
+
+            <div class="contrast-bar">
+              <div class="contrast-box">
+                <div class="c-lbl">Solo REST síncrono</div>
+                <p>Falla el cobro o cae RabbitMQ → cupos fantasma o cobros sin asiento.</p>
+              </div>
+              <div class="contrast-box ok-box">
+                <div class="c-lbl">CARBOOK · Políglota</div>
+                <p>Java + Python + Go + RabbitMQ + 4 esquemas PG + Rust/Jaeger.</p>
               </div>
             </div>
           </aside>
@@ -525,12 +597,12 @@
       </div>
     </section>
 
-    <!-- SLIDE 02 · DOMINIO Y BILLETERAS EN VIVO -->
+    <!-- SLIDE 02 · DOMINIO, SERVICIOS LIVE Y BILLETERAS -->
     <section
       class="slide"
       data-title="Dominio P2P"
       data-act="ACTO 01 · CARLOS"
-      data-notes="Acto 1 (Carlos): Explicar las 3 responsabilidades reales sin despachador centralizado y mostrar en vivo los saldos reales de Ana y Luis desde contributions-service."
+      data-notes="Acto 1 (Carlos): Explicar las 3 responsabilidades reales sin despachador centralizado, mostrar los 5 servicios UP en vivo y los saldos reales de Ana y Luis desde contributions-service."
     >
       <div class="slide-inner">
         <div class="eyebrow">
@@ -538,9 +610,6 @@
           <span>El Problema de Negocio · Carpooling Universitario sin Despachador</span>
         </div>
         <h2 class="display">Tres responsabilidades reales,<br />una <em>compensación persistente</em></h2>
-        <p class="lead">
-          Conductores publican rutas y cupos (<code>available_seats</code>); pasajeros solicitan cupo indicando coordenadas de bajada y aporte simbólico simulado.
-        </p>
 
         <div class="grid-3">
           <article class="mini-card">
@@ -560,19 +629,34 @@
           </article>
         </div>
 
-        <div class="sheet" style="margin-top: 16px;">
-          <div class="sheet-head">
-            <span class="sheet-title">Billeteras Reales en Vivo · GET /api/v1/wallets/{studentId}</span>
-            <button class="chip-btn" id="refreshWalletsBtn">Consultar Python ↻</button>
-          </div>
-          <div class="stage-2 balanced" style="gap: 16px;">
-            <div class="spec-row" style="border-top: 1px solid var(--line-soft);">
-              <span class="spec-k">student-ana (flujo exitoso P01)</span>
-              <span class="spec-v" id="walletAna">Cargando...</span>
+        <div class="stage-2 balanced" style="margin-top: 14px; gap: 16px;">
+          <div class="sheet" style="padding: 14px 16px;">
+            <div class="sheet-head" style="margin-bottom: 8px; padding-bottom: 8px;">
+              <span class="sheet-title">Servicios en Vivo · /monitoring/overview</span>
+              <span class="sheet-tag">5 contenedores</span>
             </div>
-            <div class="spec-row" style="border-top: 1px solid var(--line-soft);">
-              <span class="spec-k">student-luis (compensación P07)</span>
-              <span class="spec-v" id="walletLuis">Cargando...</span>
+            <table class="ed-table">
+              <thead><tr><th>Servicio</th><th>Estado</th><th>Latencia</th></tr></thead>
+              <tbody id="heroServicesBody">
+                <tr><td colspan="3">Consultando GET /api/v1/monitoring/overview...</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="sheet" style="padding: 14px 16px;">
+            <div class="sheet-head" style="margin-bottom: 8px; padding-bottom: 8px;">
+              <span class="sheet-title">Billeteras Reales · /api/v1/wallets/{id}</span>
+              <button class="chip-btn" id="refreshWalletsBtn">Consultar ↻</button>
+            </div>
+            <div class="specs" style="margin-top: 0;">
+              <div class="spec-row">
+                <span class="spec-k">student-ana (flujo exitoso P01)</span>
+                <span class="spec-v" id="walletAna">Cargando...</span>
+              </div>
+              <div class="spec-row">
+                <span class="spec-k">student-luis (compensación P07)</span>
+                <span class="spec-v" id="walletLuis">Cargando...</span>
+              </div>
             </div>
           </div>
         </div>
